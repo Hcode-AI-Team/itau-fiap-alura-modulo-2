@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Setup | Aula 03 - BV Agent Engineering</title>
+    <title>Setup | Aula 04 - BV Agent Engineering</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
@@ -67,7 +67,7 @@
           </div>
           <div>
             <h1 class="text-lg font-bold text-white tracking-tight">Agent Engineering</h1>
-            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Aula 03 &bull; Setup do Ambiente</p>
+            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Aula 04 &bull; Setup do Ambiente</p>
           </div>
         </a>
       </div>
@@ -141,24 +141,24 @@
             <div class="step-number bg-purple-500/20 text-purple-400">1</div>
             <div>
               <h3 class="text-lg font-bold text-white">Preparar o Branch</h3>
-              <p class="text-sm text-slate-400">A Aula 03 parte do branch <code class="bg-slate-800 px-1 rounded text-purple-300">vertex</code> (Aula 02). Crie o novo branch <code class="bg-slate-800 px-1 rounded text-green-300">intent</code>.</p>
+              <p class="text-sm text-slate-400">A Aula 04 parte do branch <code class="bg-slate-800 px-1 rounded text-purple-300">intent</code> (Aula 03). Crie o novo branch <code class="bg-slate-800 px-1 rounded text-green-300">langgraph</code>.</p>
             </div>
           </div>
           <div class="code-block p-4 overflow-x-auto">
             <pre class="text-xs text-green-400 font-mono"><span class="text-slate-500"># Navegue ate o repositorio do projeto</span>
-cd agente-1-the-governance-gateway
+cd aula-4-the-governance-gateway
 
 <span class="text-slate-500"># Garanta que esta no branch base (aula anterior)</span>
-git checkout vertex
+git checkout intent
 
 <span class="text-slate-500"># Crie o novo branch para esta aula</span>
-git checkout -b intent
+git checkout -b langgraph
 
-<span class="text-slate-500"># Baixe o codigo da Aula 03</span>
-git pull origin intent</pre>
+<span class="text-slate-500"># Baixe o codigo da Aula 04</span>
+git pull origin langgraph</pre>
           </div>
           <div class="mt-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
-            <p class="text-xs text-amber-300"><i class="fas fa-lightbulb mr-1"></i> <strong>Dica:</strong> Se o <code class="bg-slate-800 px-1 rounded">git pull</code> pedir merge, aceite os defaults. O branch <code>intent</code> ja contem todo o codigo necessario para esta aula.</p>
+            <p class="text-xs text-amber-300"><i class="fas fa-lightbulb mr-1"></i> <strong>Dica:</strong> Se o <code class="bg-slate-800 px-1 rounded">git pull</code> pedir merge, aceite os defaults. O branch <code>langgraph</code> ja contem todo o codigo necessario para esta aula.</p>
           </div>
         </div>
 
@@ -217,13 +217,15 @@ source venv/bin/activate</pre>
           <div class="mt-4">
             <p class="text-xs text-slate-400 mb-2">Principais dependencias instaladas:</p>
             <div class="flex flex-wrap gap-2">
+              <span class="bg-indigo-900/30 text-indigo-300 text-xs px-2 py-1 rounded border border-indigo-500/30 font-bold">langgraph</span>
+              <span class="bg-indigo-900/30 text-indigo-300 text-xs px-2 py-1 rounded border border-indigo-500/30 font-bold">langchain-openai</span>
+              <span class="bg-indigo-900/30 text-indigo-300 text-xs px-2 py-1 rounded border border-indigo-500/30 font-bold">langchain-core</span>
               <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded border border-slate-700">pydantic</span>
               <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded border border-slate-700">pyyaml</span>
               <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded border border-slate-700">jinja2</span>
               <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded border border-slate-700">rich</span>
               <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded border border-slate-700">tiktoken</span>
               <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded border border-slate-700">pytest</span>
-              <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded border border-slate-700">google-cloud-aiplatform</span>
             </div>
           </div>
         </div>
@@ -234,20 +236,19 @@ source venv/bin/activate</pre>
             <div class="step-number bg-amber-500/20 text-amber-400">4</div>
             <div>
               <h3 class="text-lg font-bold text-white">Configurar o .env</h3>
-              <p class="text-sm text-slate-400">O arquivo <code class="bg-slate-800 px-1 rounded text-amber-300">.env</code> controla se o sistema roda em modo simulacao ou com Vertex AI real.</p>
+              <p class="text-sm text-slate-400">O arquivo <code class="bg-slate-800 px-1 rounded text-amber-300">.env</code> controla se o sistema roda em modo simulacao ou com ChatOpenAI real.</p>
             </div>
           </div>
           <div class="code-block p-4 overflow-x-auto">
             <pre class="text-green-400 font-mono"><span class="text-green-400 font-mono"># Modo simulacao (padrao para aula)</span>
-# USE_MOCK=true
+<span class="text-xs text-green-400 font-mono">USE_MOCK=true</span>
 
-<span class="text-xs text-green-400 font-mono"># Para usar Vertex AI real (requer autenticacao GCP):</span>
+<span class="text-xs text-green-400 font-mono"># Para usar ChatOpenAI real (requer chave da OpenAI):</span>
 <span class="text-xs text-amber-300 font-mono">USE_MOCK=false</span>
-<span class="text-xs text-amber-300 font-mono">GCP_PROJECT_ID=spartan-setting-485114-e3</span>
-<span class="text-xs text-amber-300 font-mono">GCP_LOCATION=us-east1</span></pre>
+<span class="text-xs text-amber-300 font-mono">OPENAI_API_KEY=sk-...</span></pre>
           </div>
           <div class="mt-4 p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
-            <p class="text-xs text-green-300"><i class="fas fa-check-circle mr-1"></i> <strong>Para esta aula:</strong> Mantenha <code class="bg-slate-800 px-1 rounded">USE_MOCK=true</code>. Todos os conceitos funcionam sem acesso ao GCP.</p>
+            <p class="text-xs text-green-300"><i class="fas fa-check-circle mr-1"></i> <strong>Para esta aula:</strong> Mantenha <code class="bg-slate-800 px-1 rounded">USE_MOCK=true</code>. Todos os conceitos de orquestracao funcionam sem acesso a OpenAI.</p>
           </div>
         </div>
 
@@ -283,39 +284,45 @@ source venv/bin/activate</pre>
       <!-- Structure Overview -->
       <div class="card rounded-2xl p-8 mb-8">
         <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
-          <i class="fas fa-folder-open text-amber-400"></i> Estrutura do Projeto (Aula 03)
+          <i class="fas fa-folder-open text-amber-400"></i> Estrutura do Projeto (Aula 04)
         </h2>
         <div class="code-block p-4 overflow-x-auto">
           <pre class="text-xs font-mono"><span class="text-amber-300">governance-gateway/</span>
-<span class="text-slate-400">|--</span> <span class="text-green-300">main.py</span>                        <span class="text-slate-600"># Ponto de entrada (python main.py)</span>
-<span class="text-slate-400">|--</span> <span class="text-slate-500">.env</span>                            <span class="text-slate-600"># USE_MOCK=true / false</span>
-<span class="text-slate-400">|--</span> <span class="text-slate-500">requirements.txt</span>
+<span class="text-slate-400">|--</span> <span class="text-blue-300">main.py</span>                        <span class="text-slate-600"># Ponto de entrada (invoca o grafo)</span>
+<span class="text-slate-400">|--</span> <span class="text-blue-300">.env</span>                            <span class="text-slate-600"># USE_MOCK=true / OPENAI_API_KEY</span>
+<span class="text-slate-400">|--</span> <span class="text-blue-300">requirements.txt</span>               <span class="text-slate-600"># + langgraph, langchain-openai</span>
 <span class="text-slate-400">|</span>
 <span class="text-slate-400">|--</span> <span class="text-amber-300">config/</span>
-<span class="text-slate-400">|   |--</span> <span class="text-blue-300">model_policy.yaml</span>          <span class="text-slate-600"># Roteamento e precos</span>
-<span class="text-slate-400">|   |--</span> <span class="text-blue-300">safety_settings.yaml</span>       <span class="text-slate-600"># Safety settings Vertex AI</span>
-<span class="text-slate-400">|   |--</span> <span class="text-green-300">intent_guardrail.yaml</span>      <span class="text-slate-600"># NOVO: Padroes de ameaca</span>
+<span class="text-slate-400">|   |--</span> <span class="text-slate-500">model_policy.yaml</span>          <span class="text-slate-600"># Roteamento e precos</span>
+<span class="text-slate-400">|   |--</span> <span class="text-blue-300">safety_settings.yaml</span>       <span class="text-slate-600"># Output Guardrail (provider-agnostic)</span>
+<span class="text-slate-400">|   |--</span> <span class="text-slate-500">intent_guardrail.yaml</span>      <span class="text-slate-600"># Padroes de ameaca</span>
 <span class="text-slate-400">|</span>
 <span class="text-slate-400">|--</span> <span class="text-amber-300">prompts/</span>
-<span class="text-slate-400">|   |--</span> <span class="text-blue-300">audit_master.jinja2</span>        <span class="text-slate-600"># Template do auditor (+ protecao)</span>
-<span class="text-slate-400">|   |--</span> <span class="text-green-300">intent_classifier.jinja2</span>   <span class="text-slate-600"># NOVO: Template do classificador</span>
-<span class="text-slate-400">|   |--</span> <span class="text-blue-300">user_intent.yaml</span>           <span class="text-slate-600"># Few-shot examples (+ ataques)</span>
+<span class="text-slate-400">|   |--</span> <span class="text-slate-500">audit_master.jinja2</span>        <span class="text-slate-600"># Template do auditor</span>
+<span class="text-slate-400">|   |--</span> <span class="text-slate-500">intent_classifier.jinja2</span>   <span class="text-slate-600"># Template do classificador</span>
+<span class="text-slate-400">|   |--</span> <span class="text-slate-500">user_intent.yaml</span>           <span class="text-slate-600"># Few-shot examples</span>
 <span class="text-slate-400">|</span>
 <span class="text-slate-400">|--</span> <span class="text-amber-300">src/</span>
-<span class="text-slate-400">|   |--</span> <span class="text-blue-300">main.py</span>                    <span class="text-slate-600"># Orquestrador</span>
-<span class="text-slate-400">|   |--</span> <span class="text-green-300">guardrail.py</span>               <span class="text-slate-600"># NOVO: Intent Guardrail (2 camadas)</span>
-<span class="text-slate-400">|   |--</span> <span class="text-green-300">gateway.py</span>                 <span class="text-slate-600"># NOVO: Abstracao Vertex AI</span>
-<span class="text-slate-400">|   |--</span> <span class="text-blue-300">router.py, telemetry.py</span>    <span class="text-slate-600"># Roteamento e custos</span>
+<span class="text-slate-400">|   |--</span> <span class="text-green-300">graph.py</span>                   <span class="text-slate-600"># NOVO: StateGraph builder + compilacao</span>
+<span class="text-slate-400">|   |--</span> <span class="text-green-300">nodes.py</span>                   <span class="text-slate-600"># NOVO: Factory functions para cada no</span>
+<span class="text-slate-400">|   |--</span> <span class="text-green-300">state.py</span>                   <span class="text-slate-600"># NOVO: GovernanceState (Pydantic)</span>
+<span class="text-slate-400">|   |--</span> <span class="text-blue-300">gateway.py</span>                 <span class="text-slate-600"># Migrado: Vertex AI -> ChatOpenAI</span>
+<span class="text-slate-400">|   |--</span> <span class="text-blue-300">guardrail.py</span>               <span class="text-slate-600"># Atualizado: Layer 2 via ChatOpenAI</span>
+<span class="text-slate-400">|   |--</span> <span class="text-slate-500">router.py, telemetry.py</span>    <span class="text-slate-600"># Roteamento e custos</span>
 <span class="text-slate-400">|   |--</span> <span class="text-blue-300">models.py, exceptions.py</span>   <span class="text-slate-600"># Pydantic + excecoes</span>
+<span class="text-slate-400">|   |--</span> <span class="text-green-300">logger.py</span>                  <span class="text-slate-600"># NOVO: Logging estruturado</span>
 <span class="text-slate-400">|</span>
 <span class="text-slate-400">|--</span> <span class="text-amber-300">tests/</span>
-<span class="text-slate-400">    |--</span> <span class="text-green-300">test_guardrail.py</span>          <span class="text-slate-600"># NOVO: Testes do guardrail</span>
-<span class="text-slate-400">    |--</span> <span class="text-green-300">test_gateway.py</span>            <span class="text-slate-600"># NOVO: Testes do gateway</span>
-<span class="text-slate-400">    |--</span> <span class="text-blue-300">test_router.py, ...</span>        <span class="text-slate-600"># Testes anteriores</span></pre>
+<span class="text-slate-400">    |--</span> <span class="text-green-300">test_graph.py</span>              <span class="text-slate-600"># NOVO: Testes do grafo</span>
+<span class="text-slate-400">    |--</span> <span class="text-green-300">test_nodes.py</span>              <span class="text-slate-600"># NOVO: Testes dos nos</span>
+<span class="text-slate-400">    |--</span> <span class="text-green-300">test_state.py</span>              <span class="text-slate-600"># NOVO: Testes do estado</span>
+<span class="text-slate-400">    |--</span> <span class="text-slate-500">test_guardrail.py</span>          <span class="text-slate-600"># Testes do guardrail</span>
+<span class="text-slate-400">    |--</span> <span class="text-blue-300">test_gateway.py</span>            <span class="text-slate-600"># Atualizado: testa ChatOpenAI</span>
+<span class="text-slate-400">    |--</span> <span class="text-slate-500">test_router.py, ...</span>        <span class="text-slate-600"># Testes anteriores</span></pre>
         </div>
         <div class="mt-4 flex gap-4 text-xs">
-          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-green-500/30 border border-green-500"></span> <span class="text-green-400">Novo na Aula 03</span></div>
-          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-blue-500/30 border border-blue-500"></span> <span class="text-blue-400">Atualizado</span></div>
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-green-500/30 border border-green-500"></span> <span class="text-green-400">Novo na Aula 04</span></div>
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-blue-500/30 border border-blue-500"></span> <span class="text-blue-400">Atualizado / Migrado</span></div>
           <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-500/30 border border-slate-500"></span> <span class="text-slate-400">Sem alteracao</span></div>
         </div>
       </div>
@@ -323,28 +330,35 @@ source venv/bin/activate</pre>
       <!-- What changed card -->
       <div class="card rounded-2xl p-8 border-l-4 border-l-green-500 bg-green-900/5 mb-8">
         <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
-          <i class="fas fa-code-branch text-green-400"></i> O que mudou desde o branch <code class="bg-slate-800 px-2 rounded text-purple-300 text-base">vertex</code>?
+          <i class="fas fa-code-branch text-green-400"></i> O que mudou desde o branch <code class="bg-slate-800 px-2 rounded text-purple-300 text-base">intent</code>?
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <h4 class="text-sm font-bold text-green-400 mb-3">Arquivos Novos (6)</h4>
+            <h4 class="text-sm font-bold text-green-400 mb-3">Arquivos Novos (7)</h4>
             <ul class="space-y-2 text-sm text-slate-300">
-              <li class="flex items-center gap-2"><i class="fas fa-plus text-green-500 text-xs"></i> <code class="text-xs">src/guardrail.py</code> - Intent Guardrail</li>
-              <li class="flex items-center gap-2"><i class="fas fa-plus text-green-500 text-xs"></i> <code class="text-xs">src/gateway.py</code> - Gateway Vertex AI</li>
-              <li class="flex items-center gap-2"><i class="fas fa-plus text-green-500 text-xs"></i> <code class="text-xs">config/intent_guardrail.yaml</code></li>
-              <li class="flex items-center gap-2"><i class="fas fa-plus text-green-500 text-xs"></i> <code class="text-xs">prompts/intent_classifier.jinja2</code></li>
-              <li class="flex items-center gap-2"><i class="fas fa-plus text-green-500 text-xs"></i> <code class="text-xs">tests/test_guardrail.py</code></li>
-              <li class="flex items-center gap-2"><i class="fas fa-plus text-green-500 text-xs"></i> <code class="text-xs">tests/test_gateway.py</code></li>
+              <li class="flex items-center gap-2"><i class="fas fa-plus text-green-500 text-xs"></i> <code class="text-xs">src/graph.py</code> - StateGraph builder</li>
+              <li class="flex items-center gap-2"><i class="fas fa-plus text-green-500 text-xs"></i> <code class="text-xs">src/nodes.py</code> - Factory functions (6 nos)</li>
+              <li class="flex items-center gap-2"><i class="fas fa-plus text-green-500 text-xs"></i> <code class="text-xs">src/state.py</code> - GovernanceState</li>
+              <li class="flex items-center gap-2"><i class="fas fa-plus text-green-500 text-xs"></i> <code class="text-xs">src/logger.py</code> - Logging estruturado</li>
+              <li class="flex items-center gap-2"><i class="fas fa-plus text-green-500 text-xs"></i> <code class="text-xs">tests/test_graph.py</code> - Testes do grafo</li>
+              <li class="flex items-center gap-2"><i class="fas fa-plus text-green-500 text-xs"></i> <code class="text-xs">tests/test_nodes.py</code> - Testes dos nos</li>
+              <li class="flex items-center gap-2"><i class="fas fa-plus text-green-500 text-xs"></i> <code class="text-xs">tests/test_state.py</code> - Testes do estado</li>
             </ul>
           </div>
           <div>
-            <h4 class="text-sm font-bold text-blue-400 mb-3">Arquivos Alterados (5)</h4>
+            <h4 class="text-sm font-bold text-blue-400 mb-3">Arquivos Migrados / Alterados (5)</h4>
             <ul class="space-y-2 text-sm text-slate-300">
-              <li class="flex items-center gap-2"><i class="fas fa-pen text-blue-500 text-xs"></i> <code class="text-xs">src/models.py</code> - +IntentClassification</li>
-              <li class="flex items-center gap-2"><i class="fas fa-pen text-blue-500 text-xs"></i> <code class="text-xs">src/exceptions.py</code> - +IntentBlockedError</li>
-              <li class="flex items-center gap-2"><i class="fas fa-pen text-blue-500 text-xs"></i> <code class="text-xs">src/main.py</code> - Integra guardrail</li>
-              <li class="flex items-center gap-2"><i class="fas fa-pen text-blue-500 text-xs"></i> <code class="text-xs">prompts/audit_master.jinja2</code> - +Seguranca</li>
-              <li class="flex items-center gap-2"><i class="fas fa-pen text-blue-500 text-xs"></i> <code class="text-xs">prompts/user_intent.yaml</code> - +Ataques</li>
+              <li class="flex items-center gap-2"><i class="fas fa-pen text-blue-500 text-xs"></i> <code class="text-xs">src/gateway.py</code> - Vertex AI -> ChatOpenAI</li>
+              <li class="flex items-center gap-2"><i class="fas fa-pen text-blue-500 text-xs"></i> <code class="text-xs">src/guardrail.py</code> - L2 via ChatOpenAI</li>
+              <li class="flex items-center gap-2"><i class="fas fa-pen text-blue-500 text-xs"></i> <code class="text-xs">main.py</code> - Invoca grafo LangGraph</li>
+              <li class="flex items-center gap-2"><i class="fas fa-pen text-blue-500 text-xs"></i> <code class="text-xs">requirements.txt</code> - +langgraph, langchain</li>
+              <li class="flex items-center gap-2"><i class="fas fa-pen text-blue-500 text-xs"></i> <code class="text-xs">config/safety_settings.yaml</code> - Output Guardrail</li>
+            </ul>
+            <h4 class="text-sm font-bold text-indigo-400 mb-3 mt-4">Conceitos Novos</h4>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li class="flex items-center gap-2"><i class="fas fa-star text-indigo-400 text-xs"></i> <span class="text-xs">Supervisor Pattern + Command API</span></li>
+              <li class="flex items-center gap-2"><i class="fas fa-star text-indigo-400 text-xs"></i> <span class="text-xs">StateGraph + Checkpointing</span></li>
+              <li class="flex items-center gap-2"><i class="fas fa-star text-indigo-400 text-xs"></i> <span class="text-xs">Reducers (add_messages)</span></li>
             </ul>
           </div>
         </div>
@@ -362,7 +376,7 @@ source venv/bin/activate</pre>
 
     <!-- Footer -->
     <footer class="border-t border-slate-800 bg-slate-900/50 px-6 py-4 text-center">
-      <p class="text-xs text-slate-500">Agent Engineering &bull; FIAP &bull; Prof. Glaucio Daniel &bull; Aula 03</p>
+      <p class="text-xs text-slate-500">Agent Engineering &bull; FIAP &bull; Prof. Glaucio Daniel &bull; Aula 04</p>
     </footer>
   </body>
 </html>

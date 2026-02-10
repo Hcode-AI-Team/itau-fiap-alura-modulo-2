@@ -34,3 +34,7 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+index.html
+04-multi-agentes.html
+doc/
