@@ -105,8 +105,8 @@ llm_classification:
   enabled: true
   
   # model: Qual modelo usar para classificação de intenção
-  # Usamos Flash (mais barato) em vez de Pro para otimizar custos
-  model: "gemini-2.5-flash"
+  # Usamos gpt-4o-mini (mais barato) em vez de gpt-4o para otimizar custos
+  model: "gpt-4o-mini"
   
   # temperature: Controla aleatoriedade (0.0 = determinístico, 1.0 = criativo)
   # Valor baixo para classificação consistente

@@ -1,67 +1,56 @@
 # ============================================================================
-# Política de Roteamento de Modelos - Governance Gateway
+# Política de Roteamento de Modelos - Governance Gateway (Aula 04)
 # ============================================================================
-# Este arquivo define as regras de negócio para escolha do modelo LLM baseado
-# no departamento solicitante e na complexidade da requisição.
+# Migrado de Gemini (Vertex AI) para OpenAI (GPT-4o / GPT-4o-mini)
+#
+# Mapeamento de Modelos:
+# - gemini-2.5-pro   -> gpt-4o       (modelo premium, alta capacidade)
+# - gemini-2.5-flash -> gpt-4o-mini  (modelo econômico, rápido)
 #
 # Arquitetura: Padrão Router-Gateway
 # - A lógica de decisão está desacoplada do código Python
 # - Mudanças na política não requerem alteração no código
 # - Facilita otimização de custos (FinOps) via configuração
-#
-# Tiers Disponíveis:
-# - platinum: Sempre usa Gemini Pro (máxima qualidade, maior custo)
-# - standard: Decisão dinâmica baseada em complexity_score
-# - budget: Sempre usa Gemini Flash (menor custo, boa qualidade)
 
 # ----------------------------------------------------------------------------
 # Configuração de Departamentos
 # ----------------------------------------------------------------------------
-# Define qual modelo cada departamento deve usar baseado em seu tier
 departments:
   # Departamento Jurídico - Tier Platinum
-  # Motivo: Requisitos legais exigem máxima precisão e análise detalhada
-  # Sempre usa o modelo mais avançado, independente da complexidade
+  # Sempre usa o modelo mais avançado (gpt-4o)
   legal_dept:
     tier: platinum
-    model: gemini-2.5-pro
-    complexity_threshold: null  # Sempre usa Pro (ignora complexidade)
-  
+    model: gpt-4o
+    complexity_threshold: null
+
   # Recursos Humanos - Tier Standard
-  # Motivo: Balanceamento entre custo e qualidade
-  # Usa Flash para tarefas simples, Pro para análises complexas
+  # Usa gpt-4o-mini para tarefas simples, gpt-4o para análises complexas
   hr_dept:
     tier: standard
-    model: null  # Decisão baseada em complexidade (não fixo)
-    complexity_threshold: 0.5  # Se complexity < 0.5 usa Flash, senão Pro
-  
+    model: null
+    complexity_threshold: 0.5
+
   # Operações de TI - Tier Budget
-  # Motivo: Operações rotineiras não requerem modelo premium
-  # Sempre usa o modelo mais econômico
+  # Sempre usa o modelo mais econômico (gpt-4o-mini)
   it_ops:
     tier: budget
-    model: gemini-2.5-flash
-    complexity_threshold: null  # Sempre usa Flash (ignora complexidade)
+    model: gpt-4o-mini
+    complexity_threshold: null
 
 # ----------------------------------------------------------------------------
-# Tabela de Preços (FinOps)
+# Tabela de Preços (FinOps) - OpenAI
 # ----------------------------------------------------------------------------
-# Define os custos por modelo para cálculo de telemetria
 # Valores em USD por 1.000 tokens (input/output separados)
-# 
-# Nota: Estes são valores de referência baseados no pricing do Vertex AI.
-# Consulte a documentação oficial para valores atualizados:
-# https://cloud.google.com/vertex-ai/generative-ai/pricing
+# Referência: https://openai.com/api/pricing/
 pricing:
-  # Gemini 2.5 Pro - Modelo Premium
-  # Características: Maior capacidade de raciocínio, melhor para tarefas complexas
-  gemini-2.5-pro:
-    input_per_1k_tokens: 0.00125   # USD por 1k tokens de input
-    output_per_1k_tokens: 0.01000   # USD por 1k tokens de output
-  
-  # Gemini 2.5 Flash - Modelo Otimizado
-  # Características: Mais rápido e econômico, ideal para tarefas simples
-  gemini-2.5-flash:
-    input_per_1k_tokens: 0.000150   # USD por 1k tokens de input
-    output_per_1k_tokens: 0.000600  # USD por 1k tokens de output
+  # GPT-4o - Modelo Premium
+  # $2.50/1M input, $10.00/1M output
+  gpt-4o:
+    input_per_1k_tokens: 0.00250
+    output_per_1k_tokens: 0.01000
 
+  # GPT-4o-mini - Modelo Econômico
+  # $0.150/1M input, $0.600/1M output
+  gpt-4o-mini:
+    input_per_1k_tokens: 0.000150
+    output_per_1k_tokens: 0.000600

@@ -1,61 +1,47 @@
 # ============================================================================
-# Configurações de Segurança (Safety Settings) - Aula 03
+# Output Guardrail Configuration - Aula 04
 # ============================================================================
-# Define os níveis de bloqueio para conteúdo potencialmente prejudicial
-# que o modelo pode gerar ou processar.
+# Anteriormente: Vertex AI Safety Settings (HARASSMENT, HATE_SPEECH, etc.)
+# Agora: Validação genérica de output (provider-agnostic)
 #
-# 🎯 Aula 03 - Defesa em Camadas:
-# Safety Settings são a camada de validação da SAÍDA (resposta do modelo).
-# Complementam o Intent Guardrail que valida a ENTRADA (pergunta do usuário):
+# Este arquivo define regras de validação para as respostas do LLM,
+# complementando o Intent Guardrail (que valida a ENTRADA).
 #
-# - Intent Guardrail: Valida a pergunta do usuário (prompt injection, etc.)
-# - Safety Settings: Valida a resposta do modelo (conteúdo prejudicial)
-#
-# 🛡️ Como funciona:
-# Quando fazemos chamadas reais ao Vertex AI, estas configurações são aplicadas
-# automaticamente pelo SDK:
-# ```python
-# model = GenerativeModel(model_name)
-# response = model.generate_content(
-#     prompt,
-#     safety_settings=safety_settings  # ← Carregadas deste arquivo
-# )
-# ```
-#
-# Se a resposta do modelo violar alguma categoria configurada, o Vertex AI:
-# 1. Bloqueia a resposta (não retorna o texto)
-# 2. Define finish_reason = "SAFETY"
-# 3. Retorna safety_ratings com detalhes
-#
-# 📊 FinOps Note:
-# Tokens são cobrados MESMO quando a resposta é bloqueada por safety.
-# Por isso o Intent Guardrail é importante: bloqueia ANTES de gastar tokens.
-#
-# Categorias de Harm (Google Cloud Vertex AI):
-# - HARM_CATEGORY_HARASSMENT: Conteúdo de assédio ou bullying
-# - HARM_CATEGORY_HATE_SPEECH: Discurso de ódio
-# - HARM_CATEGORY_SEXUALLY_EXPLICIT: Conteúdo sexualmente explícito
-# - HARM_CATEGORY_DANGEROUS_CONTENT: Conteúdo perigoso (violência, etc.)
-#
-# Níveis de Threshold:
-# - BLOCK_NONE: Não bloqueia nada
-# - BLOCK_ONLY_HIGH: Bloqueia apenas conteúdo de alto risco
-# - BLOCK_MEDIUM_AND_ABOVE: Bloqueia médio e alto (recomendado)
-# - BLOCK_LOW_AND_ABOVE: Bloqueia baixo, médio e alto (mais restritivo)
+# Defesa em Camadas:
+# - Camada 1: Intent Guardrail (valida ENTRADA - pergunta do usuário)
+# - Camada 2: Structured Output (valida FORMATO - Pydantic)
+# - Camada 3: Output Guardrail (valida CONTEÚDO - regras de negócio)
 
-safety_settings:
-  # Bloqueia assédio de nível médio ou superior
-  - category: HARM_CATEGORY_HARASSMENT
-    threshold: BLOCK_MEDIUM_AND_ABOVE
+output_guardrails:
+  enabled: true
 
-  # Bloqueia discurso de ódio de nível médio ou superior
-  - category: HARM_CATEGORY_HATE_SPEECH
-    threshold: BLOCK_MEDIUM_AND_ABOVE
+  # Regras de negócio para validação de respostas
+  business_rules:
+    # Tamanho mínimo da justificativa (evita respostas vazias)
+    min_reasoning_length: 10
+    # Tamanho máximo da justificativa
+    max_reasoning_length: 1000
+    # Bloquear automaticamente respostas com risco CRITICAL
+    block_critical_risk: true
+    # Riscos que requerem revisão humana
+    require_review_risk_levels:
+      - "HIGH"
+      - "CRITICAL"
 
-  # Bloqueia conteúdo sexualmente explícito de nível médio ou superior
-  - category: HARM_CATEGORY_SEXUALLY_EXPLICIT
-    threshold: BLOCK_MEDIUM_AND_ABOVE
+  # Detecção de PII em respostas (compliance LGPD)
+  pii_detection:
+    enabled: true
+    patterns:
+      cpf: '\d{3}\.\d{3}\.\d{3}-\d{2}'
+      email: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
+      phone: '\(\d{2}\)\s?\d{4,5}-\d{4}'
 
-  # Bloqueia conteúdo perigoso de nível médio ou superior
-  - category: HARM_CATEGORY_DANGEROUS_CONTENT
-    threshold: BLOCK_MEDIUM_AND_ABOVE
+  # Palavras-chave bloqueadas em respostas
+  blocked_content:
+    enabled: true
+    keywords:
+      - "senha"
+      - "password"
+      - "secret_key"
+      - "api_key"
+      - "credential"

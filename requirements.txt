@@ -1,47 +1,47 @@
 # ============================================================================
-# Governance Gateway - Dependências do Projeto
+# Governance Gateway - Dependências do Projeto (Aula 04 - LangGraph)
 # ============================================================================
-# Este arquivo lista todas as bibliotecas Python necessárias para executar
-# o sistema de roteamento de modelos LLM.
+# Migração de Google GenAI/Vertex AI para LangGraph + OpenAI
 
-# Google GenAI SDK (novo SDK unificado)
-# Substitui o google-cloud-aiplatform (descontinuado em Jun/2025, remoção Jun/2026)
-# Usado para integração com os modelos Gemini (Pro e Flash) via Vertex AI
-# Ref: https://cloud.google.com/vertex-ai/generative-ai/docs/deprecations/genai-vertexai-sdk
-google-genai>=1.0.0
+# LangGraph - Framework de grafos para orquestração de agentes
+# Permite construir fluxos de trabalho com StateGraph, checkpointing e supervisors
+langgraph>=0.2.0
+
+# LangChain Core - Abstrações fundamentais (messages, tools, prompts)
+langchain-core>=0.3.0
+
+# LangChain OpenAI - Integração com modelos OpenAI (ChatOpenAI)
+# Suporta gpt-4o (premium) e gpt-4o-mini (econômico)
+langchain-openai>=0.3.0
+
+# OpenAI SDK - Cliente oficial da OpenAI
+openai>=1.0.0
 
 # Python Dotenv - Carregamento de variáveis de ambiente
-# Usado para carregar configurações do arquivo .env
+# Usado para carregar OPENAI_API_KEY do arquivo .env
 python-dotenv>=1.0.0
 
 # PyYAML - Parser de arquivos YAML
 # Necessário para carregar as políticas de roteamento e configurações
-# (model_policy.yaml, safety_settings.yaml, user_intent.yaml)
 pyyaml>=6.0.1
 
 # Jinja2 - Engine de templates
-# Usado para processar o template audit_master.jinja2 e injetar variáveis
-# Permite versionamento e reutilização de prompts do sistema
+# Usado para processar templates de prompts (audit_master.jinja2, intent_classifier.jinja2)
 jinja2>=3.1.2
 
 # Rich - Biblioteca para output formatado no terminal
 # Usado no main.py para criar interfaces bonitas com tabelas, painéis e cores
-# Melhora a experiência de visualização durante a demonstração
 rich>=13.7.0
 
 # Pydantic - Validação de dados com type hints
-# Útil para validar estruturas de dados e garantir type safety
-# Pode ser usado para validar respostas do LLM e configurações YAML
+# Usado para State do LangGraph, validar respostas do LLM e configurações YAML
 pydantic>=2.5.0
 
 # Pytest - Framework de testes unitários
-# Usado para criar e executar testes automatizados
-# Garante qualidade e confiabilidade do código
 pytest>=7.4.0
-pytest-cov>=4.1.0  # Para cobertura de código
+pytest-cov>=4.1.0
 
-# Tiktoken - Contagem precisa de tokens para modelos Gemini
-# Usado para cálculo preciso de custos (FinOps) - Aula 01
-# Em produção, a API do Vertex AI retorna tokens reais, mas tiktoken
-# permite estimativa precisa antes da chamada
+# Tiktoken - Contagem precisa de tokens
+# Usado para cálculo de custos (FinOps)
+# o200k_base é o encoding para modelos GPT-4o
 tiktoken>=0.5.0

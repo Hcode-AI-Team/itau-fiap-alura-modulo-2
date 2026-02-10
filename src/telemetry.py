@@ -1,20 +1,11 @@
 """
-Módulo de Telemetria e FinOps - Aula 01
+Módulo de Telemetria e FinOps - Aula 04
 Responsável por calcular custos de operação baseado em uso de tokens
 
-Este módulo implementa a calculadora de custos (FinOps) para operações
-com modelos LLM. O cálculo é baseado em:
-- Número de tokens de input (prompt enviado ao modelo)
-- Número de tokens de output (resposta do modelo)
-- Preços por modelo (definidos em model_policy.yaml)
-
-🎯 Objetivo da Aula 01:
-Demonstrar como monitorar custos em tempo real e comparar modelos
-(Gemini Flash vs Pro) para otimização financeira.
-
-📚 Conexão com próximas aulas:
-- Aula 02: Adicionaremos Intent Guardrail que também usa tokenização
-- Aula 03: Validação de JSON estruturado retornará tokens reais da API
+Migrado para OpenAI (gpt-4o / gpt-4o-mini):
+- Encoding atualizado para o200k_base (GPT-4o)
+- Pricing carregado do YAML (model_policy.yaml) com valores OpenAI
+- Suporta tokens reais da API e estimativa via tiktoken
 
 Arquitetura:
 - Desacopla cálculo de custos do código de roteamento
@@ -23,7 +14,7 @@ Arquitetura:
 
 Uso:
     estimator = CostEstimator()
-    cost = estimator.calculate_cost('gemini-1.5-pro-001', 1000, 500)
+    cost = estimator.calculate_cost('gpt-4o', 1000, 500)
     # Retorna custo em USD com 6 casas decimais
 """
 
@@ -60,20 +51,13 @@ class CostEstimator:
     """
     Calculadora de custos para operações com modelos LLM.
     
-    🎯 FinOps (Financial Operations) - Aula 01:
-    Este componente é central para o objetivo da aula: monitorar custos
-    em tempo real e comparar modelos. Em produção bancária, o desperdício
-    invisível de usar modelos caros indiscriminadamente pode gerar
-    milhares de dólares em custos desnecessários.
+    FinOps (Financial Operations) - Aula 04:
+    Monitora custos em tempo real e compara modelos OpenAI.
     
-    Arquitetura: Desacopla o cálculo de custos do roteamento, permitindo
-    que diferentes estratégias de pricing sejam aplicadas sem modificar
-    o código de negócio.
-    
-    📊 Comparativo Prático (Aula 01):
-    - Gemini-2.5-flash: ~$0.075/1M input tokens, ~$0.30/1M output tokens
-    - Gemini-2.5-pro: ~$1.25/1M input tokens, ~$5.00/1M output tokens
-    Diferença: Pro é ~16x mais caro que Flash!
+    Comparativo Prático:
+    - gpt-4o-mini: ~$0.15/1M input, ~$0.60/1M output
+    - gpt-4o:      ~$2.50/1M input, ~$10.00/1M output
+    Diferença: gpt-4o é ~16x mais caro que gpt-4o-mini!
     """
     
     # ------------------------------------------------------------------------
@@ -89,10 +73,10 @@ class CostEstimator:
     # Solução: Usar tiktoken (encoding do modelo Gemini) para contagem precisa
     # Fallback: Aproximação quando tiktoken não disponível (apenas para demo)
     
-    # Encoding do Gemini (cl100k_base é usado por GPT-4 e modelos similares)
-    # Nota: Gemini usa encoding próprio, mas cl100k_base é uma boa aproximação
-    # Em produção com Vertex AI, a API retorna tokens reais na resposta
-    _ENCODING_NAME = "cl100k_base"  # Encoding compartilhado por muitos modelos modernos
+    # Encoding para modelos GPT-4o da OpenAI
+    # o200k_base é o encoding nativo dos modelos GPT-4o e GPT-4o-mini
+    # Em produção, a API OpenAI retorna tokens reais na resposta (usage)
+    _ENCODING_NAME = "o200k_base"
     
     # Aproximação de fallback (usada apenas se tiktoken não disponível)
     # Baseada em média empírica: português/inglês ≈ 3.5-4.5 chars/token
