@@ -1,0 +1,1632 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aula 4: Arquiteturas Multi-Agentes Hierárquicas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500&display=swap");
+
+      body {
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: #020617;
+        color: #f1f5f9;
+      }
+
+      /* Barra de deslocamento Premium */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0f172a;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #8b5cf6;
+      }
+
+      .nav-item.active {
+        background: linear-gradient(
+          90deg,
+          rgba(139, 92, 246, 0.15) 0%,
+          transparent 100%
+        );
+        border-left: 4px solid #8b5cf6;
+        color: #c084fc;
+      }
+
+      .nav-item {
+        border-left: 4px solid transparent;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .glass-card {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(51, 65, 85, 0.5);
+      }
+
+      pre {
+        font-family: "Fira Code", monospace;
+        font-size: 0.8rem;
+        background: #000000;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Estilos específicos para o Diagrama de Orquestração */
+      .node-pulse {
+        animation: nodePulse 2s infinite;
+      }
+      @keyframes nodePulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7);
+        }
+        70% {
+          box-shadow: 0 0 0 10px rgba(139, 92, 246, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(139, 92, 246, 0);
+        }
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden">
+    <!-- Sidebar com Timeline de 4h -->
+    <aside
+      class="w-80 bg-slate-950 border-r border-slate-800 flex flex-col hidden md:flex shrink-0"
+    >
+      <div class="p-8 border-b border-slate-800">
+        <h1 class="text-xl font-bold text-white flex items-center gap-3">
+          <span class="p-2 bg-purple-600 rounded-lg"
+            ><i class="fas fa-network-wired"></i
+          ></span>
+          SQUAD AI
+        </h1>
+        <div class="mt-4 flex items-center gap-2">
+          <span
+            class="px-2 py-0.5 bg-slate-800 text-[10px] font-bold text-slate-400 rounded border border-slate-700"
+            >DURAÇÃO: 4H</span
+          >
+          <span
+            class="px-2 py-0.5 bg-purple-900/30 text-[10px] font-bold text-purple-400 rounded border border-purple-800"
+            >L4 ARCHITECT</span
+          >
+        </div>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto py-6">
+        <div
+          class="px-6 mb-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest"
+        >
+          A Arquitetura (2h)
+        </div>
+        <ul class="space-y-1">
+          <li>
+            <button
+              onclick="navigate('anatomy')"
+              id="nav-anatomy"
+              class="nav-item w-full text-left px-8 py-3 text-sm font-medium active"
+            >
+              1. Anatomia do Loop
+            </button>
+          </li>
+          <li>
+            <button
+              onclick="navigate('orchestration')"
+              id="nav-orchestration"
+              class="nav-item w-full text-left px-8 py-3 text-sm font-medium"
+            >
+              2. Tipos de Orquestração
+            </button>
+          </li>
+          <li>
+            <button
+              onclick="navigate('subgraphs')"
+              id="nav-subgraphs"
+              class="nav-item w-full text-left px-8 py-3 text-sm font-medium"
+            >
+              3. Deep Dive: Subgraphs
+            </button>
+          </li>
+          <li>
+            <button
+              onclick="navigate('practical')"
+              id="nav-practical"
+              class="nav-item w-full text-left px-8 py-3 text-sm font-medium"
+            >
+              4. Exemplo: Pesquisa Financeira
+            </button>
+          </li>
+          <li>
+            <button
+              onclick="navigate('advanced')"
+              id="nav-advanced"
+              class="nav-item w-full text-left px-8 py-3 text-sm font-medium"
+            >
+              5. Funcionalidades Avançadas
+            </button>
+          </li>
+        </ul>
+
+        <div
+          class="px-6 mt-8 mb-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest"
+        >
+          Mão na Massa (2h)
+        </div>
+        <ul class="space-y-1">
+          <li>
+            <button
+              onclick="navigate('project')"
+              id="nav-project"
+              class="nav-item w-full text-left px-8 py-3 text-sm font-medium"
+            >
+              Projeto: O Squad Financeiro
+            </button>
+          </li>
+          <li>
+            <button
+              onclick="navigate('exercise')"
+              id="nav-exercise"
+              class="nav-item w-full text-left px-8 py-3 text-sm font-medium text-orange-400"
+            >
+              Desafio: Peer Review
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="p-6 bg-slate-900/50 border-t border-slate-800">
+        <div class="flex items-center gap-3 text-xs text-slate-500">
+          <i class="fas fa-terminal"></i>
+          <span>Status: Pronta para Implantação</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Área de Conteúdo Principal -->
+    <main
+      id="main-content"
+      class="flex-1 overflow-y-auto p-6 md:p-12 relative bg-slate-950"
+    >
+      <!-- Injetado via JS -->
+    </main>
+
+    <script>
+      const state = { current: "anatomy", step: 0 };
+
+      const routes = {
+        anatomy: `
+                <div class="max-w-5xl mx-auto fade-in">
+                    <header class="mb-12">
+                        <h2 class="text-purple-400 font-mono text-sm mb-2 font-bold tracking-widest uppercase">Arquitetura de Agentes // Anatomia</h2>
+                        <h1 class="text-5xl font-black text-white mb-6 leading-tight">O Agente como um <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">Loop de Controlo Estocástico</span></h1>
+                        <p class="text-slate-400 text-lg max-w-3xl leading-relaxed">
+                            Esqueça o conceito de "Assistente". Um agente é um motor de decisão onde o LLM atua como o <strong>Kernel</strong>, executando sub-rotinas (Tools) para atingir um estado objetivo.
+                        </p>
+                    </header>
+
+                    <div class="grid md:grid-cols-2 gap-8 mb-12">
+                        <div class="glass-card p-8 rounded-2xl border-l-4 border-purple-500">
+                            <h3 class="text-xl font-bold text-white mb-4 italic">"O Kernel de Decisão"</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                                O LLM não gera apenas texto; ele mapeia observações do ambiente para acções parametrizadas. A cada iteração do loop, o estado é reidratado, o Kernel avalia o delta entre o <strong>Estado Atual</strong> e o <strong>Estado Objetivo</strong> e decide o próximo passo.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-2 py-1 bg-slate-800 text-[10px] text-purple-400 font-bold rounded">PERCEPÇÃO</span>
+                                <span class="px-2 py-1 bg-slate-800 text-[10px] text-purple-400 font-bold rounded">RACIOCÍNIO</span>
+                                <span class="px-2 py-1 bg-slate-800 text-[10px] text-purple-400 font-bold rounded">AÇÃO</span>
+                                <span class="px-2 py-1 bg-slate-800 text-[10px] text-purple-400 font-bold rounded">OBSERVAÇÃO</span>
+                            </div>
+                        </div>
+                        <div class="glass-card p-8 rounded-2xl border-l-4 border-blue-500">
+                            <h3 class="text-xl font-bold text-white mb-4">Hierarquia de Memória</h3>
+                            <ul class="space-y-4 text-sm">
+                                <li class="flex gap-3">
+                                    <i class="fas fa-bolt text-yellow-500 mt-1"></i>
+                                    <div><strong class="text-slate-200">Short-Term (Context):</strong> Mantida no context window. Gerida via Trimming e Summarization.</div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <i class="fas fa-save text-blue-500 mt-1"></i>
+                                    <div><strong class="text-slate-200">Episodic (Checkpoints):</strong> Persistência do estado do Grafo para recuperação de falhas e interações humanas.</div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <i class="fas fa-book text-green-500 mt-1"></i>
+                                    <div><strong class="text-slate-200">Semantic (RAG):</strong> Conhecimento factual externo (Manuais, APIs de Mercado).</div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Nova Seção: Definindo o Estado -->
+                    <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl mb-12">
+                        <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                            <i class="fas fa-database text-purple-400"></i> 
+                            Anatomia do Estado: TypedDict e Reducers
+                        </h3>
+                        
+                        <p class="text-slate-400 mb-6 leading-relaxed">
+                            No LangGraph, o estado é o coração do sistema. Cada nó lê e atualiza este estado partilhado, mas <strong>como garantir que múltiplos agentes não sobrescrevam dados críticos?</strong> É aqui que entram os <strong>Reducers</strong>.
+                        </p>
+
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <h4 class="text-white font-bold mb-3 text-sm uppercase tracking-wide">Estado com TypedDict</h4>
+                                <div class="p-4 bg-black rounded-lg border border-slate-800">
+                                    <pre class="text-green-400 text-[11px] leading-relaxed">
+from typing import TypedDict, Annotated
+from langgraph.graph.message import add_messages
+
+class AgentState(TypedDict):
+    # Lista de mensagens com reducer
+    messages: Annotated[list, add_messages]
+    
+    # Campos simples (sobrescritos)
+    sender: str
+    iteration_count: int
+    resolved: bool
+                                    </pre>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="glass-card p-4 rounded-lg">
+                                    <div class="flex items-start gap-3">
+                                        <i class="fas fa-plus-circle text-green-500 mt-1"></i>
+                                        <div>
+                                            <h5 class="text-white font-bold text-sm">add_messages</h5>
+                                            <p class="text-[11px] text-slate-400 mt-1">Acrescenta novas mensagens à lista sem apagar as anteriores. Essencial para histórico de conversação.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="glass-card p-4 rounded-lg">
+                                    <div class="flex items-start gap-3">
+                                        <i class="fas fa-sync text-blue-500 mt-1"></i>
+                                        <div>
+                                            <h5 class="text-white font-bold text-sm">Campos Sem Reducer</h5>
+                                            <p class="text-[11px] text-slate-400 mt-1">Variáveis como <code class="text-purple-400">sender</code> são sobrescritas a cada atualização. Use para metadados de controlo.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-purple-900/20 border border-purple-500/30 p-5 rounded-xl">
+                            <div class="flex items-start gap-3">
+                                <i class="fas fa-lightbulb text-yellow-400 text-xl"></i>
+                                <div>
+                                    <h5 class="text-purple-300 font-bold mb-2">Por Que Isto Importa?</h5>
+                                    <p class="text-sm text-slate-300">
+                                        Sem reducers, se o <strong>Analista</strong> adicionar mensagens ao estado e depois o <strong>Auditor</strong> fizer o mesmo, apenas as mensagens do Auditor sobreviveriam. Com <code class="text-purple-400">add_messages</code>, todas as interações são preservadas, permitindo rastreabilidade completa.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+        orchestration: `
+                <div class="max-w-6xl mx-auto fade-in">
+                    <h2 class="text-purple-400 font-mono text-sm mb-2 font-bold tracking-widest uppercase">Orquestração Pregel // Padrões de Design</h2>
+                    <h1 class="text-4xl font-black text-white mb-8">Modelos de Colaboração Multi-Agente</h1>
+                    
+                    <p class="text-slate-400 mb-10 leading-relaxed max-w-4xl">
+                        No LangGraph, a orquestração baseia-se em <strong>Supersteps</strong>: os nós ativos executam funções, atualizam o estado partilhado e emitem mensagens para os nós seguintes. Abaixo, os 3 padrões fundamentais validados pela indústria.
+                    </p>
+
+                    <div class="grid lg:grid-cols-3 gap-6 mb-12">
+                        <!-- Supervisor Pattern -->
+                        <div class="glass-card p-6 rounded-xl border-t-4 border-purple-500">
+                            <h4 class="text-white font-bold flex items-center gap-2 mb-4"><i class="fas fa-crown text-purple-500"></i> Supervisor</h4>
+                            <p class="text-xs text-slate-400 mb-6">Centralizado. Um agente coordenador decide qual especialista chamar a seguir e valida o output final.</p>
+                            <div class="p-3 bg-black rounded border border-slate-800">
+                                <span class="text-[9px] text-slate-500 block mb-2 uppercase">Exemplo de Roteamento</span>
+                                <pre class="text-green-400 text-[10px]">
+# Roteamento via Command
+def supervisor(state):
+    next_node = llm.invoke(...)
+    return Command(goto=next_node)
+                                </pre>
+                            </div>
+                        </div>
+
+                        <!-- Network/Swarm Pattern -->
+                        <div class="glass-card p-6 rounded-xl border-t-4 border-blue-500">
+                            <h4 class="text-white font-bold flex items-center gap-2 mb-4"><i class="fas fa-project-diagram text-blue-500"></i> Network (Handoffs)</h4>
+                            <p class="text-xs text-slate-400 mb-6">Descentralizado. Os agentes transferem o controlo diretamente entre si através de ferramentas de "handoff".</p>
+                            <div class="p-3 bg-black rounded border border-slate-800">
+                                <span class="text-[9px] text-slate-500 block mb-2 uppercase">Handoff Tool</span>
+                                <pre class="text-blue-400 text-[10px]">
+handoff = create_handoff_tool(
+    agent_name="auditor"
+)
+# Agente A -> [Tool] -> Agente B
+                                </pre>
+                            </div>
+                        </div>
+
+                        <!-- Hierarchical Pattern -->
+                        <div class="glass-card p-6 rounded-xl border-t-4 border-pink-500">
+                            <h4 class="text-white font-bold flex items-center gap-2 mb-4"><i class="fas fa-sitemap text-pink-500"></i> Hierárquico</h4>
+                            <p class="text-xs text-slate-400 mb-6">Equipa de Equipas. Um Supervisor Root delega para sub-equipas que possuem os seus próprios coordenadores.</p>
+                            <div class="p-3 bg-black rounded border border-slate-800">
+                                <span class="text-[9px] text-slate-500 block mb-2 uppercase">Estrutura Modular</span>
+                                <pre class="text-pink-400 text-[10px]">
+builder.add_node("legal_team", 
+    legal_subgraph.compile())
+# Supervisor delega para subgrafo
+                                </pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl mb-12">
+                        <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                            <i class="fas fa-code text-purple-400"></i> 
+                            Implementação Moderna: O Uso de <code class="text-purple-400 bg-black px-2 rounded">Command</code>
+                        </h3>
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div class="text-sm text-slate-400 space-y-4">
+                                <p>Anteriormente, o roteamento exigia <code>conditional_edges</code> verbosos. A API <code>Command</code> permite que o próprio nó retorne instruções de navegação dinâmicas.</p>
+                                <ul class="space-y-2">
+                                    <li class="flex gap-2"><i class="fas fa-check text-green-500 mt-1"></i> <strong>goto:</strong> Define o próximo nó em runtime.</li>
+                                    <li class="flex gap-2"><i class="fas fa-check text-green-500 mt-1"></i> <strong>update:</strong> Atualiza o estado ao sair do nó.</li>
+                                    <li class="flex gap-2"><i class="fas fa-check text-green-500 mt-1"></i> <strong>graph:</strong> Permite saltar para o Grafo Pai (Command.PARENT).</li>
+                                </ul>
+                            </div>
+                            <div class="p-1 bg-black rounded-lg">
+                                <pre class="text-green-500 text-[11px] leading-relaxed">
+from langgraph.types import Command
+from typing import Literal
+
+def manager_node(state: State) -> Command[Literal["analyst", "auditor"]]:
+    # Lógica de decisão estocástica
+    decision = model.invoke(state["messages"])
+    
+    return Command(
+        update={"sender": "manager"}, # Atualiza estado
+        goto=decision.tool_name        # Roteamento dinâmico
+    )
+                                </pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Exemplo End-to-End Completo -->
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-950 border-2 border-purple-500/40 p-8 rounded-2xl">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-bold text-white flex items-center gap-3">
+                                <i class="fas fa-terminal text-green-400"></i>
+                                Exemplo Completo: Supervisor Pattern
+                            </h3>
+                            <span class="px-3 py-1 bg-green-900/30 text-green-400 text-xs font-bold rounded-full border border-green-700">EXECUTÁVEL</span>
+                        </div>
+
+                        <p class="text-slate-400 mb-6">
+                            Um grafo funcional que orquestra dois especialistas sob supervisão. Copie e execute este código para ver o pattern em ação.
+                        </p>
+
+                        <div class="p-6 bg-black rounded-xl border border-slate-700 overflow-x-auto">
+                            <pre class="text-[10px] leading-relaxed"><code><span class="text-slate-500"># Importações necessárias</span>
+<span class="text-purple-400">from</span> typing <span class="text-purple-400">import</span> TypedDict, Annotated, Literal
+<span class="text-purple-400">from</span> langgraph.graph <span class="text-purple-400">import</span> StateGraph, START, END
+<span class="text-purple-400">from</span> langgraph.graph.message <span class="text-purple-400">import</span> add_messages
+<span class="text-purple-400">from</span> langgraph.types <span class="text-purple-400">import</span> Command
+<span class="text-purple-400">from</span> langchain_openai <span class="text-purple-400">import</span> ChatOpenAI
+
+<span class="text-slate-500"># 1. Definir o Estado</span>
+<span class="text-purple-400">class</span> <span class="text-yellow-400">SquadState</span>(TypedDict):
+    messages: Annotated[<span class="text-blue-400">list</span>, add_messages]
+    next_agent: <span class="text-blue-400">str</span>
+    final_report: <span class="text-blue-400">str</span>
+
+<span class="text-slate-500"># 2. Inicializar LLM</span>
+llm = ChatOpenAI(model=<span class="text-green-300">"gpt-4o-mini"</span>)
+
+<span class="text-slate-500"># 3. Definir os Nós Especialistas</span>
+<span class="text-purple-400">def</span> <span class="text-blue-300">analyst_node</span>(state: SquadState) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Agente que busca dados de mercado"""</span>
+    response = llm.invoke([
+        {<span class="text-green-300">"role"</span>: <span class="text-green-300">"system"</span>, <span class="text-green-300">"content"</span>: <span class="text-green-300">"Você é um analista financeiro."</span>},
+        *state[<span class="text-green-300">"messages"</span>]
+    ])
+    <span class="text-purple-400">return</span> {<span class="text-green-300">"messages"</span>: [response]}
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">auditor_node</span>(state: SquadState) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Agente que valida conformidade"""</span>
+    response = llm.invoke([
+        {<span class="text-green-300">"role"</span>: <span class="text-green-300">"system"</span>, <span class="text-green-300">"content"</span>: <span class="text-green-300">"Você é um auditor de compliance."</span>},
+        *state[<span class="text-green-300">"messages"</span>]
+    ])
+    <span class="text-purple-400">return</span> {<span class="text-green-300">"messages"</span>: [response]}
+
+<span class="text-slate-500"># 4. Supervisor com Roteamento Dinâmico</span>
+<span class="text-purple-400">def</span> <span class="text-blue-300">supervisor_node</span>(state: SquadState) -> Command[Literal[<span class="text-green-300">"analyst"</span>, <span class="text-green-300">"auditor"</span>, <span class="text-green-300">"end"</span>]]:
+    <span class="text-green-300">"""Decide qual agente chamar ou se finaliza"""</span>
+    messages = state[<span class="text-green-300">"messages"</span>]
+    
+    <span class="text-slate-500"># Lógica simplificada de decisão</span>
+    <span class="text-purple-400">if</span> <span class="text-blue-400">len</span>(messages) < <span class="text-yellow-300">2</span>:
+        next_node = <span class="text-green-300">"analyst"</span>  <span class="text-slate-500"># Primeiro buscar dados</span>
+    <span class="text-purple-400">elif</span> <span class="text-blue-400">len</span>(messages) < <span class="text-yellow-300">4</span>:
+        next_node = <span class="text-green-300">"auditor"</span>  <span class="text-slate-500"># Depois validar</span>
+    <span class="text-purple-400">else</span>:
+        next_node = <span class="text-green-300">"end"</span>      <span class="text-slate-500"># Finalizar</span>
+    
+    <span class="text-purple-400">return</span> Command(goto=next_node)
+
+<span class="text-slate-500"># 5. Construir o Grafo</span>
+builder = StateGraph(SquadState)
+builder.add_node(<span class="text-green-300">"supervisor"</span>, supervisor_node)
+builder.add_node(<span class="text-green-300">"analyst"</span>, analyst_node)
+builder.add_node(<span class="text-green-300">"auditor"</span>, auditor_node)
+
+<span class="text-slate-500"># 6. Definir o Fluxo</span>
+builder.add_edge(START, <span class="text-green-300">"supervisor"</span>)
+builder.add_edge(<span class="text-green-300">"analyst"</span>, <span class="text-green-300">"supervisor"</span>)
+builder.add_edge(<span class="text-green-300">"auditor"</span>, <span class="text-green-300">"supervisor"</span>)
+builder.add_edge(<span class="text-green-300">"end"</span>, END)
+
+<span class="text-slate-500"># 7. Compilar e Executar</span>
+graph = builder.compile()
+
+<span class="text-slate-500"># Invocar o grafo</span>
+result = graph.invoke({
+    <span class="text-green-300">"messages"</span>: [{<span class="text-green-300">"role"</span>: <span class="text-green-300">"user"</span>, <span class="text-green-300">"content"</span>: <span class="text-green-300">"Analise o risco do contrato X"</span>}]
+})
+
+<span class="text-blue-400">print</span>(result[<span class="text-green-300">"messages"</span>])</code></pre>
+                        </div>
+
+                        <div class="grid md:grid-cols-3 gap-4 mt-6">
+                            <div class="bg-slate-900 p-4 rounded-lg border border-slate-800">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <i class="fas fa-layer-group text-purple-400"></i>
+                                    <span class="text-white font-bold text-xs uppercase">43 Linhas</span>
+                                </div>
+                                <p class="text-[10px] text-slate-500">Grafo completo e funcional</p>
+                            </div>
+                            <div class="bg-slate-900 p-4 rounded-lg border border-slate-800">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <i class="fas fa-route text-blue-400"></i>
+                                    <span class="text-white font-bold text-xs uppercase">Roteamento</span>
+                                </div>
+                                <p class="text-[10px] text-slate-500">Usa Command para decisões</p>
+                            </div>
+                            <div class="bg-slate-900 p-4 rounded-lg border border-slate-800">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <i class="fas fa-memory text-green-400"></i>
+                                    <span class="text-white font-bold text-xs uppercase">Estado</span>
+                                </div>
+                                <p class="text-[10px] text-slate-500">Preserva todo histórico</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Diagramas Visuais dos Padrões -->
+                    <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl mb-12">
+                        <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                            <i class="fas fa-project-diagram text-blue-400"></i>
+                            Visualização dos Padrões de Orquestração
+                        </h3>
+
+                        <p class="text-slate-400 mb-8">
+                            Compreender a topologia de cada padrão é essencial para escolher a arquitetura correta. Abaixo, os diagramas de fluxo de cada modelo.
+                        </p>
+
+                        <div class="grid lg:grid-cols-3 gap-6">
+                            <!-- Diagrama Supervisor -->
+                            <div class="bg-black p-6 rounded-xl border border-purple-500/30">
+                                <h4 class="text-purple-300 font-bold mb-4 text-sm uppercase flex items-center gap-2">
+                                    <i class="fas fa-crown"></i> Supervisor Pattern
+                                </h4>
+                                <div class="bg-slate-950 p-4 rounded-lg">
+                                    <pre class="text-[9px] text-slate-300 font-mono leading-relaxed">
+    START
+      |
+   SUPERVISOR ←──┐
+    /    \\       |
+ AGENT-A AGENT-B |
+    \\    /       |
+     └───┘───────┘
+        |
+       END</pre>
+                                </div>
+                                <p class="text-[10px] text-slate-500 mt-3 italic">Centralizado: Supervisor decide tudo</p>
+                            </div>
+
+                            <!-- Diagrama Network -->
+                            <div class="bg-black p-6 rounded-xl border border-blue-500/30">
+                                <h4 class="text-blue-300 font-bold mb-4 text-sm uppercase flex items-center gap-2">
+                                    <i class="fas fa-project-diagram"></i> Network Pattern
+                                </h4>
+                                <div class="bg-slate-950 p-4 rounded-lg">
+                                    <pre class="text-[9px] text-slate-300 font-mono leading-relaxed">
+    START
+      |
+   VENDAS ←────┐
+    /    \\      |
+ANÁLISE  COMPLIANCE
+    \\    /      |
+     └──┴───────┘
+        |
+       END</pre>
+                                </div>
+                                <p class="text-[10px] text-slate-500 mt-3 italic">Descentralizado: Agentes decidem handoffs</p>
+                            </div>
+
+                            <!-- Diagrama Paralelo -->
+                            <div class="bg-black p-6 rounded-xl border border-green-500/30">
+                                <h4 class="text-green-300 font-bold mb-4 text-sm uppercase flex items-center gap-2">
+                                    <i class="fas fa-stream"></i> Parallel Pattern
+                                </h4>
+                                <div class="bg-slate-950 p-4 rounded-lg">
+                                    <pre class="text-[9px] text-slate-300 font-mono leading-relaxed">
+      START
+        |
+    SUPERVISOR
+    /   |   \\
+  A-1  A-2  A-3
+    \\   |   /
+   AGGREGATOR
+        |
+       END</pre>
+                                </div>
+                                <p class="text-[10px] text-slate-500 mt-3 italic">Fan-out/Fan-in: Execução paralela</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Exemplo Network Pattern -->
+                    <div class="bg-gradient-to-br from-blue-900/20 to-slate-950 border-2 border-blue-500/40 p-8 rounded-2xl mb-12">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-bold text-white flex items-center gap-3">
+                                <i class="fas fa-exchange-alt text-blue-400"></i>
+                                Exemplo Completo: Network Pattern (Handoffs)
+                            </h3>
+                            <span class="px-3 py-1 bg-blue-900/30 text-blue-400 text-xs font-bold rounded-full border border-blue-700">EXECUTÁVEL</span>
+                        </div>
+
+                        <p class="text-slate-400 mb-6">
+                            Sistema de aprovação de crédito onde agentes transferem controlo entre si de forma descentralizada. Cada agente decide autonomamente para quem transferir.
+                        </p>
+
+                        <div class="p-6 bg-black rounded-xl border border-slate-700 overflow-x-auto mb-6">
+                            <pre class="text-[10px] leading-relaxed"><code><span class="text-slate-500"># Sistema de Aprovação de Crédito com Handoffs</span>
+<span class="text-purple-400">from</span> typing <span class="text-purple-400">import</span> TypedDict, Annotated, Literal
+<span class="text-purple-400">from</span> langgraph.graph <span class="text-purple-400">import</span> StateGraph, START, END
+<span class="text-purple-400">from</span> langgraph.graph.message <span class="text-purple-400">import</span> add_messages
+<span class="text-purple-400">from</span> langgraph.types <span class="text-purple-400">import</span> Command
+
+<span class="text-purple-400">class</span> <span class="text-yellow-400">CreditState</span>(TypedDict):
+    messages: Annotated[<span class="text-blue-400">list</span>, add_messages]
+    customer_score: <span class="text-blue-400">int</span>
+    docs_validated: <span class="text-blue-400">bool</span>
+    approved: <span class="text-blue-400">bool</span>
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">sales_agent</span>(state: CreditState) -> Command[Literal[<span class="text-green-300">"analysis"</span>, <span class="text-green-300">"compliance"</span>]]:
+    <span class="text-green-300">"""Coleta dados e decide para onde transferir"""</span>
+    <span class="text-slate-500"># Simula coleta de dados do cliente</span>
+    customer_score = <span class="text-yellow-300">750</span>  <span class="text-slate-500"># Score simulado</span>
+    
+    <span class="text-purple-400">if</span> customer_score >= <span class="text-yellow-300">700</span>:
+        <span class="text-slate-500"># Bom score, vai direto para compliance</span>
+        <span class="text-purple-400">return</span> Command(
+            goto=<span class="text-green-300">"compliance"</span>,
+            update={<span class="text-green-300">"customer_score"</span>: customer_score}
+        )
+    <span class="text-purple-400">else</span>:
+        <span class="text-slate-500"># Score baixo, precisa de análise detalhada</span>
+        <span class="text-purple-400">return</span> Command(
+            goto=<span class="text-green-300">"analysis"</span>,
+            update={<span class="text-green-300">"customer_score"</span>: customer_score}
+        )
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">analysis_agent</span>(state: CreditState) -> Command[Literal[<span class="text-green-300">"compliance"</span>, <span class="text-green-300">"end"</span>]]:
+    <span class="text-green-300">"""Analisa risco e decide próximo passo"""</span>
+    score = state[<span class="text-green-300">"customer_score"</span>]
+    
+    <span class="text-purple-400">if</span> score >= <span class="text-yellow-300">600</span>:
+        <span class="text-slate-500"># Aprovado após análise, vai para compliance</span>
+        <span class="text-purple-400">return</span> Command(goto=<span class="text-green-300">"compliance"</span>)
+    <span class="text-purple-400">else</span>:
+        <span class="text-slate-500"># Reprovado</span>
+        <span class="text-purple-400">return</span> Command(
+            goto=<span class="text-green-300">"end"</span>,
+            update={<span class="text-green-300">"approved"</span>: <span class="text-purple-400">False</span>}
+        )
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">compliance_agent</span>(state: CreditState) -> Command[Literal[<span class="text-green-300">"end"</span>]]:
+    <span class="text-green-300">"""Valida documentação e finaliza"""</span>
+    <span class="text-slate-500"># Simula validação de documentos</span>
+    docs_ok = <span class="text-purple-400">True</span>
+    
+    <span class="text-purple-400">return</span> Command(
+        goto=<span class="text-green-300">"end"</span>,
+        update={
+            <span class="text-green-300">"docs_validated"</span>: docs_ok,
+            <span class="text-green-300">"approved"</span>: docs_ok
+        }
+    )
+
+<span class="text-slate-500"># Construir grafo descentralizado</span>
+builder = StateGraph(CreditState)
+builder.add_node(<span class="text-green-300">"sales"</span>, sales_agent)
+builder.add_node(<span class="text-green-300">"analysis"</span>, analysis_agent)
+builder.add_node(<span class="text-green-300">"compliance"</span>, compliance_agent)
+
+builder.add_edge(START, <span class="text-green-300">"sales"</span>)
+<span class="text-slate-500"># Não há edges fixos - cada agente decide via Command</span>
+
+graph = builder.compile()
+
+<span class="text-slate-500"># Executar</span>
+result = graph.invoke({
+    <span class="text-green-300">"messages"</span>: [],
+    <span class="text-green-300">"customer_score"</span>: <span class="text-yellow-300">0</span>,
+    <span class="text-green-300">"docs_validated"</span>: <span class="text-purple-400">False</span>,
+    <span class="text-green-300">"approved"</span>: <span class="text-purple-400">False</span>
+})
+
+<span class="text-blue-400">print</span>(<span class="text-green-300">f"Aprovado: {result['approved']}"</span>)</code></pre>
+                        </div>
+
+                        <div class="bg-blue-900/20 border border-blue-500/30 p-4 rounded-lg">
+                            <p class="text-sm text-slate-300">
+                                <strong class="text-blue-300">Diferença-Chave:</strong> Não há supervisor central. Cada agente é autônomo e usa <code class="text-purple-400">Command</code> para decidir o fluxo dinamicamente baseado em sua própria lógica de negócio.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Exemplo Execução Paralela -->
+                    <div class="bg-gradient-to-br from-green-900/20 to-slate-950 border-2 border-green-500/40 p-8 rounded-2xl">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-bold text-white flex items-center gap-3">
+                                <i class="fas fa-stream text-green-400"></i>
+                                Exemplo Completo: Execução Paralela (Fan-out/Fan-in)
+                            </h3>
+                            <span class="px-3 py-1 bg-green-900/30 text-green-400 text-xs font-bold rounded-full border border-green-700">EXECUTÁVEL</span>
+                        </div>
+
+                        <p class="text-slate-400 mb-6">
+                            Sistema de análise multi-fonte que busca dados de 3 APIs diferentes em paralelo e depois agrega os resultados. Reduz latência total drasticamente.
+                        </p>
+
+                        <div class="p-6 bg-black rounded-xl border border-slate-700 overflow-x-auto mb-6">
+                            <pre class="text-[10px] leading-relaxed"><code><span class="text-slate-500"># Análise Paralela de Múltiplas Fontes</span>
+<span class="text-purple-400">from</span> typing <span class="text-purple-400">import</span> TypedDict, Annotated
+<span class="text-purple-400">from</span> langgraph.graph <span class="text-purple-400">import</span> StateGraph, START, END
+<span class="text-purple-400">from</span> operator <span class="text-purple-400">import</span> add
+
+<span class="text-purple-400">class</span> <span class="text-yellow-400">ParallelState</span>(TypedDict):
+    query: <span class="text-blue-400">str</span>
+    <span class="text-slate-500"># Reducer personalizado: concatena resultados de múltiplos agentes</span>
+    results: Annotated[<span class="text-blue-400">list</span>, add]
+    final_summary: <span class="text-blue-400">str</span>
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">api_source_1</span>(state: ParallelState) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Busca dados da fonte 1 (ex: Yahoo Finance)"""</span>
+    <span class="text-slate-500"># Simula chamada de API</span>
+    data = {<span class="text-green-300">"source"</span>: <span class="text-green-300">"Yahoo"</span>, <span class="text-green-300">"price"</span>: <span class="text-yellow-300">150.25</span>}
+    <span class="text-purple-400">return</span> {<span class="text-green-300">"results"</span>: [data]}
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">api_source_2</span>(state: ParallelState) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Busca dados da fonte 2 (ex: Alpha Vantage)"""</span>
+    data = {<span class="text-green-300">"source"</span>: <span class="text-green-300">"AlphaVantage"</span>, <span class="text-green-300">"volume"</span>: <span class="text-yellow-300">1000000</span>}
+    <span class="text-purple-400">return</span> {<span class="text-green-300">"results"</span>: [data]}
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">api_source_3</span>(state: ParallelState) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Busca dados da fonte 3 (ex: News API)"""</span>
+    data = {<span class="text-green-300">"source"</span>: <span class="text-green-300">"NewsAPI"</span>, <span class="text-green-300">"sentiment"</span>: <span class="text-green-300">"positive"</span>}
+    <span class="text-purple-400">return</span> {<span class="text-green-300">"results"</span>: [data]}
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">aggregator</span>(state: ParallelState) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Agrega resultados de todas as fontes"""</span>
+    results = state[<span class="text-green-300">"results"</span>]
+    
+    <span class="text-slate-500"># Consolidar dados</span>
+    summary = <span class="text-green-300">f"Analisados {len(results)} fontes: "</span>
+    <span class="text-purple-400">for</span> r <span class="text-purple-400">in</span> results:
+        summary += <span class="text-green-300">f"{r['source']}, "</span>
+    
+    <span class="text-purple-400">return</span> {<span class="text-green-300">"final_summary"</span>: summary}
+
+<span class="text-slate-500"># Construir grafo com execução paralela</span>
+builder = StateGraph(ParallelState)
+
+<span class="text-slate-500"># Adicionar nós paralelos</span>
+builder.add_node(<span class="text-green-300">"source_1"</span>, api_source_1)
+builder.add_node(<span class="text-green-300">"source_2"</span>, api_source_2)
+builder.add_node(<span class="text-green-300">"source_3"</span>, api_source_3)
+builder.add_node(<span class="text-green-300">"aggregator"</span>, aggregator)
+
+<span class="text-slate-500"># Fan-out: START distribui para 3 agentes em paralelo</span>
+builder.add_edge(START, [<span class="text-green-300">"source_1"</span>, <span class="text-green-300">"source_2"</span>, <span class="text-green-300">"source_3"</span>])
+
+<span class="text-slate-500"># Fan-in: Todos convergem para aggregator</span>
+builder.add_edge([<span class="text-green-300">"source_1"</span>, <span class="text-green-300">"source_2"</span>, <span class="text-green-300">"source_3"</span>], <span class="text-green-300">"aggregator"</span>)
+builder.add_edge(<span class="text-green-300">"aggregator"</span>, END)
+
+graph = builder.compile()
+
+<span class="text-slate-500"># Executar - os 3 agentes rodam simultaneamente</span>
+result = graph.invoke({
+    <span class="text-green-300">"query"</span>: <span class="text-green-300">"AAPL stock"</span>,
+    <span class="text-green-300">"results"</span>: [],
+    <span class="text-green-300">"final_summary"</span>: <span class="text-green-300">""</span>
+})
+
+<span class="text-blue-400">print</span>(result[<span class="text-green-300">"final_summary"</span>])</code></pre>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-green-900/20 border border-green-500/30 p-4 rounded-lg">
+                                <h5 class="text-green-300 font-bold mb-2 text-sm flex items-center gap-2">
+                                    <i class="fas fa-bolt"></i> Vantagem de Performance
+                                </h5>
+                                <p class="text-xs text-slate-300">
+                                    Se cada API leva 2s, execução sequencial = 6s. Com paralelismo = 2s total (3x mais rápido).
+                                </p>
+                            </div>
+                            <div class="bg-green-900/20 border border-green-500/30 p-4 rounded-lg">
+                                <h5 class="text-green-300 font-bold mb-2 text-sm flex items-center gap-2">
+                                    <i class="fas fa-code"></i> Reducer Customizado
+                                </h5>
+                                <p class="text-xs text-slate-300">
+                                    O reducer <code class="text-purple-400">add</code> concatena listas, permitindo que cada agente adicione seus resultados sem sobrescrever os outros.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+        subgraphs: `
+                <div class="max-w-5xl mx-auto fade-in">
+                    <h2 class="text-blue-400 font-mono text-sm mb-2 font-bold tracking-widest uppercase">Arquitetura // Modularidade</h2>
+                    <h1 class="text-4xl font-black text-white mb-6">Escalabilidade com Subgrafos</h1>
+                    <p class="text-slate-400 mb-12 leading-relaxed max-w-3xl">
+                        Em sistemas corporativos, um único grafo torna-se inauditável. Usamos Subgrafos para isolar domínios de conhecimento e gerir "Estados Privados".
+                    </p>
+
+                    <div class="grid md:grid-cols-2 gap-12 items-center mb-12">
+                         <div class="bg-slate-900 p-8 rounded-2xl border border-slate-800">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="w-12 h-12 bg-blue-600/20 rounded-xl flex items-center justify-center"><i class="fas fa-layer-group text-blue-500"></i></div>
+                                <div>
+                                    <h4 class="text-white font-bold">State Isolation</h4>
+                                    <p class="text-xs text-slate-500 italic">O Subgrafo pode realizar 50 passos de processamento pesado sem poluir o histórico do Grafo Pai.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-purple-600/20 rounded-xl flex items-center justify-center"><i class="fas fa-shield-alt text-purple-500"></i></div>
+                                <div>
+                                    <h4 class="text-white font-bold">Encapsulamento</h4>
+                                    <p class="text-xs text-slate-500 italic">O "Auditor" (criado no Mod 2) funciona como uma Black Box que recebe um PDF e retorna uma Validação.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="p-6 bg-black rounded-xl border border-slate-800">
+                                <pre class="text-[10px] text-blue-300">
+# Compilando o Agente Módulo 2 como Subgrafo
+auditor_subgraph = auditor_builder.compile()
+
+# Adicionando ao Orquestrador Central
+main_builder = StateGraph(SquadState)
+main_builder.add_node("auditor", auditor_subgraph)
+
+# Routing condicional para o subgrafo
+main_builder.add_edge("supervisor", "auditor")
+                                </pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Seção de Checkpointing -->
+                    <div class="bg-gradient-to-br from-blue-900/20 to-slate-900 border-2 border-blue-500/30 p-8 rounded-2xl">
+                        <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                            <i class="fas fa-save text-blue-400"></i>
+                            Persistência e Checkpointing
+                        </h3>
+
+                        <p class="text-slate-400 mb-6 leading-relaxed">
+                            Em ambientes corporativos, sistemas multi-agentes precisam suportar <strong>recuperação de falhas</strong> e <strong>interação humana (Human-in-the-Loop)</strong>. O LangGraph oferece checkpointing automático através de "Checkpointers".
+                        </p>
+
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <div class="bg-slate-900 p-6 rounded-xl border border-slate-800">
+                                <h4 class="text-white font-bold mb-4 flex items-center gap-2">
+                                    <i class="fas fa-memory text-yellow-500"></i>
+                                    MemorySaver
+                                </h4>
+                                <p class="text-sm text-slate-400 mb-4">Para desenvolvimento e testes. Mantém checkpoints em memória (perdidos ao reiniciar).</p>
+                                <div class="p-3 bg-black rounded border border-slate-800">
+                                    <pre class="text-green-400 text-[10px]">
+from langgraph.checkpoint.memory import MemorySaver
+
+checkpointer = MemorySaver()
+graph = builder.compile(
+    checkpointer=checkpointer
+)
+                                    </pre>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 p-6 rounded-xl border border-slate-800">
+                                <h4 class="text-white font-bold mb-4 flex items-center gap-2">
+                                    <i class="fas fa-database text-blue-500"></i>
+                                    SqliteSaver
+                                </h4>
+                                <p class="text-sm text-slate-400 mb-4">Para produção. Persiste checkpoints em banco de dados (recuperação após crashes).</p>
+                                <div class="p-3 bg-black rounded border border-slate-800">
+                                    <pre class="text-blue-400 text-[10px]">
+from langgraph.checkpoint.sqlite import SqliteSaver
+
+checkpointer = SqliteSaver.from_conn_string(
+    "checkpoints.db"
+)
+graph = builder.compile(
+    checkpointer=checkpointer
+)
+                                    </pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-900/30 border border-blue-500/40 p-6 rounded-xl">
+                            <h4 class="text-blue-300 font-bold mb-3 uppercase text-sm tracking-wide flex items-center gap-2">
+                                <i class="fas fa-user-check"></i>
+                                Human-in-the-Loop: Caso de Uso
+                            </h4>
+                            <p class="text-sm text-slate-300 mb-4">
+                                Num contexto financeiro, pode ser necessário parar a execução antes de aprovar uma transação de alto valor. Com checkpointing:
+                            </p>
+                            <ul class="space-y-2 text-sm text-slate-400">
+                                <li class="flex gap-2">
+                                    <span class="text-blue-400">1.</span>
+                                    O grafo pausa automaticamente antes do nó crítico (<code class="text-purple-400">interrupt_before=["approve_transaction"]</code>)
+                                </li>
+                                <li class="flex gap-2">
+                                    <span class="text-blue-400">2.</span>
+                                    O estado é persistido no checkpointer
+                                </li>
+                                <li class="flex gap-2">
+                                    <span class="text-blue-400">3.</span>
+                                    Humano revisa e aprova via interface
+                                </li>
+                                <li class="flex gap-2">
+                                    <span class="text-blue-400">4.</span>
+                                    Execução retoma do ponto exato usando <code class="text-purple-400">thread_id</code>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="mt-6 flex items-start gap-3 bg-slate-950 p-4 rounded-lg border border-slate-800">
+                            <i class="fas fa-info-circle text-blue-400 mt-1"></i>
+                            <p class="text-xs text-slate-400">
+                                <strong class="text-white">Nota:</strong> Cada checkpoint é identificado por um <code class="text-purple-400">thread_id</code>. Isto permite múltiplas conversações simultâneas sem conflitos de estado, essencial para sistemas multi-tenant.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `,
+        practical: `
+                <div class="max-w-6xl mx-auto fade-in">
+                    <h2 class="text-orange-400 font-mono text-sm mb-2 font-bold tracking-widest uppercase">Caso Prático // Aplicação Real</h2>
+                    <h1 class="text-4xl font-black text-white mb-8">Agente de Pesquisa Financeira com Tools</h1>
+                    
+                    <p class="text-slate-400 mb-10 leading-relaxed max-w-4xl">
+                        Vamos construir um sistema completo que utiliza <strong>tools reais</strong> para buscar dados de mercado, calcular indicadores técnicos e gerar relatórios. Este exemplo demonstra como integrar APIs externas, gerir erros e orquestrar múltiplos agentes especializados.
+                    </p>
+
+                    <div class="bg-gradient-to-br from-orange-900/20 to-slate-950 border-2 border-orange-500/40 p-8 rounded-2xl mb-12">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-bold text-white flex items-center gap-3">
+                                <i class="fas fa-chart-line text-orange-400"></i>
+                                Sistema Completo: Stock Research Agent
+                            </h3>
+                            <span class="px-3 py-1 bg-orange-900/30 text-orange-400 text-xs font-bold rounded-full border border-orange-700">PRODUÇÃO READY</span>
+                        </div>
+
+                        <p class="text-slate-400 mb-6">
+                            Este agente busca dados de ações, calcula indicadores técnicos (RSI, MACD) e gera um relatório estruturado. Demonstra uso de tools, error handling e agregação de resultados.
+                        </p>
+
+                        <div class="p-6 bg-black rounded-xl border border-slate-700 overflow-x-auto mb-6">
+                            <pre class="text-[10px] leading-relaxed"><code><span class="text-slate-500"># Sistema de Pesquisa Financeira com Tools Reais</span>
+<span class="text-purple-400">from</span> typing <span class="text-purple-400">import</span> TypedDict, Annotated, Optional
+<span class="text-purple-400">from</span> langgraph.graph <span class="text-purple-400">import</span> StateGraph, START, END
+<span class="text-purple-400">from</span> langgraph.graph.message <span class="text-purple-400">import</span> add_messages
+<span class="text-purple-400">from</span> langchain_core.tools <span class="text-purple-400">import</span> tool
+<span class="text-purple-400">import</span> json
+
+<span class="text-slate-500"># ========== DEFINIR TOOLS ==========</span>
+@tool
+<span class="text-purple-400">def</span> <span class="text-blue-300">get_stock_price</span>(ticker: <span class="text-blue-400">str</span>) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Busca preço atual e dados básicos de uma ação.
+    
+    Args:
+        ticker: Símbolo da ação (ex: AAPL, GOOGL)
+    
+    Returns:
+        Dict com price, volume, market_cap
+    """</span>
+    <span class="text-slate-500"># Em produção: integrar com yfinance ou API real</span>
+    <span class="text-slate-500"># import yfinance as yf</span>
+    <span class="text-slate-500"># stock = yf.Ticker(ticker)</span>
+    <span class="text-slate-500"># return stock.info</span>
+    
+    <span class="text-slate-500"># Mock para demonstração</span>
+    mock_data = {
+        <span class="text-green-300">"AAPL"</span>: {<span class="text-green-300">"price"</span>: <span class="text-yellow-300">178.50</span>, <span class="text-green-300">"volume"</span>: <span class="text-yellow-300">52000000</span>, <span class="text-green-300">"market_cap"</span>: <span class="text-green-300">"2.8T"</span>},
+        <span class="text-green-300">"GOOGL"</span>: {<span class="text-green-300">"price"</span>: <span class="text-yellow-300">142.30</span>, <span class="text-green-300">"volume"</span>: <span class="text-yellow-300">28000000</span>, <span class="text-green-300">"market_cap"</span>: <span class="text-green-300">"1.8T"</span>},
+    }
+    <span class="text-purple-400">return</span> mock_data.get(ticker, {<span class="text-green-300">"error"</span>: <span class="text-green-300">"Ticker não encontrado"</span>})
+
+@tool
+<span class="text-purple-400">def</span> <span class="text-blue-300">calculate_technical_indicators</span>(ticker: <span class="text-blue-400">str</span>, period: <span class="text-blue-400">int</span> = <span class="text-yellow-300">14</span>) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Calcula indicadores técnicos (RSI, MACD, Médias Móveis).
+    
+    Args:
+        ticker: Símbolo da ação
+        period: Período para cálculo (padrão: 14 dias)
+    
+    Returns:
+        Dict com RSI, MACD, MA20, MA50
+    """</span>
+    <span class="text-slate-500"># Mock de indicadores técnicos</span>
+    <span class="text-purple-400">return</span> {
+        <span class="text-green-300">"RSI"</span>: <span class="text-yellow-300">62.5</span>,
+        <span class="text-green-300">"MACD"</span>: <span class="text-yellow-300">1.23</span>,
+        <span class="text-green-300">"MA20"</span>: <span class="text-yellow-300">175.40</span>,
+        <span class="text-green-300">"MA50"</span>: <span class="text-yellow-300">172.80</span>,
+        <span class="text-green-300">"signal"</span>: <span class="text-green-300">"COMPRA"</span> <span class="text-purple-400">if</span> <span class="text-yellow-300">62.5</span> < <span class="text-yellow-300">70</span> <span class="text-purple-400">else</span> <span class="text-green-300">"VENDA"</span>
+    }
+
+@tool
+<span class="text-purple-400">def</span> <span class="text-blue-300">get_market_sentiment</span>(ticker: <span class="text-blue-400">str</span>) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Analisa sentiment das notícias recentes sobre a ação.
+    
+    Args:
+        ticker: Símbolo da ação
+    
+    Returns:
+        Dict com sentiment score e headline principal
+    """</span>
+    <span class="text-purple-400">return</span> {
+        <span class="text-green-300">"sentiment_score"</span>: <span class="text-yellow-300">0.72</span>,
+        <span class="text-green-300">"sentiment"</span>: <span class="text-green-300">"positivo"</span>,
+        <span class="text-green-300">"headline"</span>: <span class="text-green-300">"Empresa reporta lucro acima das expectativas"</span>
+    }
+
+<span class="text-slate-500"># ========== DEFINIR ESTADO ==========</span>
+<span class="text-purple-400">class</span> <span class="text-yellow-400">ResearchState</span>(TypedDict):
+    messages: Annotated[<span class="text-blue-400">list</span>, add_messages]
+    ticker: <span class="text-blue-400">str</span>
+    price_data: Optional[<span class="text-blue-400">dict</span>]
+    technical_data: Optional[<span class="text-blue-400">dict</span>]
+    sentiment_data: Optional[<span class="text-blue-400">dict</span>]
+    final_report: <span class="text-blue-400">str</span>
+
+<span class="text-slate-500"># ========== DEFINIR AGENTES ==========</span>
+<span class="text-purple-400">def</span> <span class="text-blue-300">data_fetcher</span>(state: ResearchState) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Busca dados básicos de preço e volume"""</span>
+    ticker = state[<span class="text-green-300">"ticker"</span>]
+    
+    <span class="text-purple-400">try</span>:
+        price_data = get_stock_price.invoke({<span class="text-green-300">"ticker"</span>: ticker})
+        <span class="text-purple-400">return</span> {<span class="text-green-300">"price_data"</span>: price_data}
+    <span class="text-purple-400">except</span> Exception <span class="text-purple-400">as</span> e:
+        <span class="text-purple-400">return</span> {<span class="text-green-300">"price_data"</span>: {<span class="text-green-300">"error"</span>: <span class="text-blue-400">str</span>(e)}}
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">technical_analyst</span>(state: ResearchState) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Calcula e interpreta indicadores técnicos"""</span>
+    ticker = state[<span class="text-green-300">"ticker"</span>]
+    
+    <span class="text-purple-400">try</span>:
+        tech_data = calculate_technical_indicators.invoke({<span class="text-green-300">"ticker"</span>: ticker})
+        <span class="text-purple-400">return</span> {<span class="text-green-300">"technical_data"</span>: tech_data}
+    <span class="text-purple-400">except</span> Exception <span class="text-purple-400">as</span> e:
+        <span class="text-purple-400">return</span> {<span class="text-green-300">"technical_data"</span>: {<span class="text-green-300">"error"</span>: <span class="text-blue-400">str</span>(e)}}
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">sentiment_analyst</span>(state: ResearchState) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Analisa sentiment do mercado"""</span>
+    ticker = state[<span class="text-green-300">"ticker"</span>]
+    
+    <span class="text-purple-400">try</span>:
+        sent_data = get_market_sentiment.invoke({<span class="text-green-300">"ticker"</span>: ticker})
+        <span class="text-purple-400">return</span> {<span class="text-green-300">"sentiment_data"</span>: sent_data}
+    <span class="text-purple-400">except</span> Exception <span class="text-purple-400">as</span> e:
+        <span class="text-purple-400">return</span> {<span class="text-green-300">"sentiment_data"</span>: {<span class="text-green-300">"error"</span>: <span class="text-blue-400">str</span>(e)}}
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">report_generator</span>(state: ResearchState) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Agrega todos os dados e gera relatório final"""</span>
+    ticker = state[<span class="text-green-300">"ticker"</span>]
+    price = state.get(<span class="text-green-300">"price_data"</span>, {})
+    tech = state.get(<span class="text-green-300">"technical_data"</span>, {})
+    sent = state.get(<span class="text-green-300">"sentiment_data"</span>, {})
+    
+    report = <span class="text-green-300">f"""
+═══════════════════════════════════════
+📊 RELATÓRIO DE ANÁLISE: {ticker}
+═══════════════════════════════════════
+
+💰 DADOS DE MERCADO:
+   Preço Atual: \${price.get("price", "N/A")}
+   Volume: {price.get('volume', 'N/A'):,}
+   Market Cap: {price.get('market_cap', 'N/A')}
+
+📈 INDICADORES TÉCNICOS:
+   RSI (14): {tech.get('RSI', 'N/A')}
+   MACD: {tech.get('MACD', 'N/A')}
+   MA20: \${tech.get("MA20", "N/A")}
+   MA50: \${tech.get("MA50", "N/A")}
+   Sinal: {tech.get('signal', 'N/A')}
+
+📰 SENTIMENT DE MERCADO:
+   Score: {sent.get('sentiment_score', 'N/A')}
+   Análise: {sent.get('sentiment', 'N/A')}
+   Headline: "{sent.get('headline', 'N/A')}"
+
+═══════════════════════════════════════
+"""</span>
+    
+    <span class="text-purple-400">return</span> {<span class="text-green-300">"final_report"</span>: report}
+
+<span class="text-slate-500"># ========== CONSTRUIR GRAFO ==========</span>
+builder = StateGraph(ResearchState)
+
+<span class="text-slate-500"># Adicionar nós</span>
+builder.add_node(<span class="text-green-300">"fetch"</span>, data_fetcher)
+builder.add_node(<span class="text-green-300">"technical"</span>, technical_analyst)
+builder.add_node(<span class="text-green-300">"sentiment"</span>, sentiment_analyst)
+builder.add_node(<span class="text-green-300">"report"</span>, report_generator)
+
+<span class="text-slate-500"># Execução PARALELA dos 3 analistas</span>
+builder.add_edge(START, [<span class="text-green-300">"fetch"</span>, <span class="text-green-300">"technical"</span>, <span class="text-green-300">"sentiment"</span>])
+
+<span class="text-slate-500"># Convergir para geração de relatório</span>
+builder.add_edge([<span class="text-green-300">"fetch"</span>, <span class="text-green-300">"technical"</span>, <span class="text-green-300">"sentiment"</span>], <span class="text-green-300">"report"</span>)
+builder.add_edge(<span class="text-green-300">"report"</span>, END)
+
+graph = builder.compile()
+
+<span class="text-slate-500"># ========== EXECUTAR ==========</span>
+result = graph.invoke({
+    <span class="text-green-300">"messages"</span>: [],
+    <span class="text-green-300">"ticker"</span>: <span class="text-green-300">"AAPL"</span>,
+    <span class="text-green-300">"price_data"</span>: <span class="text-purple-400">None</span>,
+    <span class="text-green-300">"technical_data"</span>: <span class="text-purple-400">None</span>,
+    <span class="text-green-300">"sentiment_data"</span>: <span class="text-purple-400">None</span>,
+    <span class="text-green-300">"final_report"</span>: <span class="text-green-300">""</span>
+})
+
+<span class="text-blue-400">print</span>(result[<span class="text-green-300">"final_report"</span>])</code></pre>
+                        </div>
+
+                        <div class="grid md:grid-cols-3 gap-4 mb-6">
+                            <div class="bg-orange-900/20 border border-orange-500/30 p-4 rounded-lg">
+                                <h5 class="text-orange-300 font-bold mb-2 text-sm flex items-center gap-2">
+                                    <i class="fas fa-tools"></i> Tools Decoradas
+                                </h5>
+                                <p class="text-xs text-slate-300">
+                                    Uso do decorator <code class="text-purple-400">@tool</code> para criar ferramentas que o LLM pode chamar.
+                                </p>
+                            </div>
+                            <div class="bg-orange-900/20 border border-orange-500/30 p-4 rounded-lg">
+                                <h5 class="text-orange-300 font-bold mb-2 text-sm flex items-center gap-2">
+                                    <i class="fas fa-shield-alt"></i> Error Handling
+                                </h5>
+                                <p class="text-xs text-slate-300">
+                                    Try/except em cada agente para gerir falhas de API sem quebrar o grafo inteiro.
+                                </p>
+                            </div>
+                            <div class="bg-orange-900/20 border border-orange-500/30 p-4 rounded-lg">
+                                <h5 class="text-orange-300 font-bold mb-2 text-sm flex items-center gap-2">
+                                    <i class="fas fa-layer-group"></i> Agregação
+                                </h5>
+                                <p class="text-xs text-slate-300">
+                                    Report Generator consolida dados de múltiplas fontes num relatório estruturado.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-orange-900/30 border border-orange-500/40 p-6 rounded-xl">
+                            <h5 class="text-orange-300 font-bold mb-3 uppercase text-sm tracking-wide">
+                                💡 Para Usar em Produção
+                            </h5>
+                            <ul class="space-y-2 text-sm text-slate-300">
+                                <li class="flex gap-2">
+                                    <span class="text-orange-400">1.</span>
+                                    Substituir mocks por APIs reais: <code class="text-purple-400">yfinance</code>, <code class="text-purple-400">alpha_vantage</code>, <code class="text-purple-400">newsapi</code>
+                                </li>
+                                <li class="flex gap-2">
+                                    <span class="text-orange-400">2.</span>
+                                    Adicionar cache (Redis) para evitar chamadas duplicadas à API
+                                </li>
+                                <li class="flex gap-2">
+                                    <span class="text-orange-400">3.</span>
+                                    Implementar retry logic com backoff exponencial
+                                </li>
+                                <li class="flex gap-2">
+                                    <span class="text-orange-400">4.</span>
+                                    Usar LLM no report_generator para análise interpretativa
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `,
+        advanced: `
+                <div class="max-w-6xl mx-auto fade-in">
+                    <h2 class="text-cyan-400 font-mono text-sm mb-2 font-bold tracking-widest uppercase">Técnicas Avançadas // Power Features</h2>
+                    <h1 class="text-4xl font-black text-white mb-8">Funcionalidades Avançadas do LangGraph</h1>
+                    
+                    <p class="text-slate-400 mb-12 leading-relaxed max-w-4xl">
+                        Domine as funcionalidades que diferenciam sistemas experimentais de aplicações production-ready: paralelismo dinâmico, streaming de respostas, conditional routing complexo e observabilidade profunda.
+                    </p>
+
+                    <!-- Send API -->
+                    <div class="bg-gradient-to-br from-cyan-900/20 to-slate-950 border-2 border-cyan-500/40 p-8 rounded-2xl mb-12">
+                        <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                            <i class="fas fa-rocket text-cyan-400"></i>
+                            Send API: Paralelismo Dinâmico
+                        </h3>
+
+                        <p class="text-slate-400 mb-6">
+                            Quando não sabes quantas tarefas paralelas terás em runtime (ex: processar N documentos), a <strong>Send API</strong> permite distribuição dinâmica de trabalho.
+                        </p>
+
+                        <div class="p-6 bg-black rounded-xl border border-slate-700 mb-6">
+                            <pre class="text-[10px] leading-relaxed"><code><span class="text-slate-500"># Processamento Paralelo Dinâmico com Send API</span>
+<span class="text-purple-400">from</span> langgraph.types <span class="text-purple-400">import</span> Send
+<span class="text-purple-400">from</span> typing <span class="text-purple-400">import</span> TypedDict
+
+<span class="text-purple-400">class</span> <span class="text-yellow-400">DocumentState</span>(TypedDict):
+    documents: <span class="text-blue-400">list</span>[<span class="text-blue-400">str</span>]
+    processed_results: <span class="text-blue-400">list</span>[<span class="text-blue-400">dict</span>]
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">router</span>(state: DocumentState) -> <span class="text-blue-400">list</span>[Send]:
+    <span class="text-green-300">"""Distribui cada documento para um processador paralelo"""</span>
+    documents = state[<span class="text-green-300">"documents"</span>]
+    
+    <span class="text-slate-500"># Cria um Send para cada documento</span>
+    <span class="text-purple-400">return</span> [
+        Send(<span class="text-green-300">"process_doc"</span>, {<span class="text-green-300">"doc"</span>: doc, <span class="text-green-300">"index"</span>: i})
+        <span class="text-purple-400">for</span> i, doc <span class="text-purple-400">in</span> <span class="text-blue-400">enumerate</span>(documents)
+    ]
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">process_doc</span>(state: <span class="text-blue-400">dict</span>) -> <span class="text-blue-400">dict</span>:
+    <span class="text-green-300">"""Processa um único documento"""</span>
+    doc = state[<span class="text-green-300">"doc"</span>]
+    index = state[<span class="text-green-300">"index"</span>]
+    
+    <span class="text-slate-500"># Simula processamento pesado</span>
+    result = {
+        <span class="text-green-300">"index"</span>: index,
+        <span class="text-green-300">"word_count"</span>: <span class="text-blue-400">len</span>(doc.split()),
+        <span class="text-green-300">"summary"</span>: doc[:<span class="text-yellow-300">100</span>] + <span class="text-green-300">"..."</span>
+    }
+    
+    <span class="text-purple-400">return</span> {<span class="text-green-300">"processed_results"</span>: [result]}
+
+<span class="text-slate-500"># No grafo:</span>
+builder.add_node(<span class="text-green-300">"router"</span>, router)
+builder.add_node(<span class="text-green-300">"process_doc"</span>, process_doc)
+
+<span class="text-slate-500"># Send API não usa add_edge tradicional</span>
+<span class="text-slate-500"># O router retorna dinamicamente os nós a executar</span></code></pre>
+                        </div>
+
+                        <div class="bg-cyan-900/20 border border-cyan-500/30 p-4 rounded-lg">
+                            <p class="text-sm text-slate-300">
+                                <strong class="text-cyan-300">Use Case:</strong> Upload de múltiplos PDFs onde cada um precisa de extração OCR, análise e validação. O número de documentos só é conhecido em runtime.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Streaming -->
+                    <div class="bg-gradient-to-br from-green-900/20 to-slate-950 border-2 border-green-500/40 p-8 rounded-2xl mb-12">
+                        <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                            <i class="fas fa-stream text-green-400"></i>
+                            Streaming de Respostas em Tempo Real
+                        </h3>
+
+                        <p class="text-slate-400 mb-6">
+                            Para UX superior, mostre resultados intermediários conforme o grafo executa. Essencial para aplicações interativas.
+                        </p>
+
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <div class="p-6 bg-black rounded-xl border border-slate-700">
+                                <h5 class="text-green-300 font-bold mb-3 text-sm uppercase">Stream Mode: Updates</h5>
+                                <pre class="text-[10px] leading-relaxed text-green-400"><span class="text-slate-500"># Mostra cada atualização de nó</span>
+<span class="text-purple-400">for</span> update <span class="text-purple-400">in</span> graph.stream(input):
+    <span class="text-blue-400">print</span>(update)
+
+<span class="text-slate-500"># Output:</span>
+<span class="text-slate-500"># {"analyst": {"messages": [...]}}</span>
+<span class="text-slate-500"># {"auditor": {"messages": [...]}}</span>
+<span class="text-slate-500"># {"supervisor": {"final": "..."}}</span></pre>
+                            </div>
+
+                            <div class="p-6 bg-black rounded-xl border border-slate-700">
+                                <h5 class="text-green-300 font-bold mb-3 text-sm uppercase">Stream Mode: Values</h5>
+                                <pre class="text-[10px] leading-relaxed text-blue-400"><span class="text-slate-500"># Mostra estado completo após cada nó</span>
+<span class="text-purple-400">for</span> value <span class="text-purple-400">in</span> graph.stream(
+    input, 
+    stream_mode=<span class="text-green-300">"values"</span>
+):
+    <span class="text-blue-400">print</span>(value[<span class="text-green-300">"messages"</span>][-<span class="text-yellow-300">1</span>])
+
+<span class="text-slate-500"># Output: Última mensagem após cada passo</span></pre>
+                            </div>
+                        </div>
+
+                        <div class="bg-green-900/20 border border-green-500/30 p-4 rounded-lg">
+                            <p class="text-sm text-slate-300">
+                                <strong class="text-green-300">Pro Tip:</strong> Use <code class="text-purple-400">stream_mode="messages"</code> para aplicações de chat que precisam mostrar tokens conforme são gerados pelo LLM.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Conditional Edges Avançados -->
+                    <div class="bg-gradient-to-br from-purple-900/20 to-slate-950 border-2 border-purple-500/40 p-8 rounded-2xl mb-12">
+                        <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                            <i class="fas fa-code-branch text-purple-400"></i>
+                            Conditional Edges com Lógica Complexa
+                        </h3>
+
+                        <p class="text-slate-400 mb-6">
+                            Vá além de if/else simples. Implemente routing baseado em múltiplas condições, scores de confiança e regras de negócio elaboradas.
+                        </p>
+
+                        <div class="p-6 bg-black rounded-xl border border-slate-700 mb-6">
+                            <pre class="text-[10px] leading-relaxed"><code><span class="text-slate-500"># Roteamento Complexo Baseado em Múltiplos Critérios</span>
+<span class="text-purple-400">from</span> typing <span class="text-purple-400">import</span> Literal
+
+<span class="text-purple-400">def</span> <span class="text-blue-300">intelligent_router</span>(
+    state: State
+) -> Literal[<span class="text-green-300">"fast_path"</span>, <span class="text-green-300">"standard_path"</span>, <span class="text-green-300">"deep_analysis"</span>, <span class="text-green-300">"human_review"</span>]:
+    <span class="text-green-300">"""Decide caminho baseado em múltiplos fatores"""</span>
+    
+    confidence = state.get(<span class="text-green-300">"confidence_score"</span>, <span class="text-yellow-300">0.0</span>)
+    complexity = state.get(<span class="text-green-300">"complexity_level"</span>, <span class="text-green-300">"medium"</span>)
+    priority = state.get(<span class="text-green-300">"priority"</span>, <span class="text-green-300">"normal"</span>)
+    value = state.get(<span class="text-green-300">"transaction_value"</span>, <span class="text-yellow-300">0</span>)
+    
+    <span class="text-slate-500"># Regra 1: Alto valor sempre vai para revisão humana</span>
+    <span class="text-purple-400">if</span> value > <span class="text-yellow-300">100000</span>:
+        <span class="text-purple-400">return</span> <span class="text-green-300">"human_review"</span>
+    
+    <span class="text-slate-500"># Regra 2: Alta confiança + baixa complexidade = caminho rápido</span>
+    <span class="text-purple-400">if</span> confidence > <span class="text-yellow-300">0.95</span> <span class="text-purple-400">and</span> complexity == <span class="text-green-300">"low"</span>:
+        <span class="text-purple-400">return</span> <span class="text-green-300">"fast_path"</span>
+    
+    <span class="text-slate-500"># Regra 3: Baixa confiança OU alta complexidade = análise profunda</span>
+    <span class="text-purple-400">if</span> confidence < <span class="text-yellow-300">0.6</span> <span class="text-purple-400">or</span> complexity == <span class="text-green-300">"high"</span>:
+        <span class="text-purple-400">return</span> <span class="text-green-300">"deep_analysis"</span>
+    
+    <span class="text-slate-500"># Regra 4: Casos médios vão para processamento padrão</span>
+    <span class="text-purple-400">return</span> <span class="text-green-300">"standard_path"</span>
+
+<span class="text-slate-500"># Adicionar ao grafo</span>
+builder.add_conditional_edges(
+    <span class="text-green-300">"classifier"</span>,
+    intelligent_router,
+    {
+        <span class="text-green-300">"fast_path"</span>: <span class="text-green-300">"quick_processor"</span>,
+        <span class="text-green-300">"standard_path"</span>: <span class="text-green-300">"normal_processor"</span>,
+        <span class="text-green-300">"deep_analysis"</span>: <span class="text-green-300">"deep_analyzer"</span>,
+        <span class="text-green-300">"human_review"</span>: <span class="text-green-300">"human_queue"</span>
+    }
+)</code></pre>
+                        </div>
+
+                        <div class="bg-purple-900/20 border border-purple-500/30 p-4 rounded-lg">
+                            <p class="text-sm text-slate-300">
+                                <strong class="text-purple-300">Atenção:</strong> O tipo de retorno <code class="text-purple-400">Literal[...]</code> deve incluir TODAS as possíveis rotas. Isto permite type checking em tempo de desenvolvimento.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Debugging e Observabilidade -->
+                    <div class="bg-gradient-to-br from-yellow-900/20 to-slate-950 border-2 border-yellow-500/40 p-8 rounded-2xl">
+                        <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                            <i class="fas fa-bug text-yellow-400"></i>
+                            Debugging e Observabilidade
+                        </h3>
+
+                        <p class="text-slate-400 mb-8">
+                            Sistemas multi-agentes são complexos. Estas ferramentas são essenciais para diagnosticar problemas e otimizar performance.
+                        </p>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <!-- Visualizar Grafo -->
+                            <div class="glass-card p-6 rounded-xl">
+                                <h5 class="text-yellow-300 font-bold mb-3 flex items-center gap-2">
+                                    <i class="fas fa-project-diagram"></i> Visualizar Estrutura do Grafo
+                                </h5>
+                                <div class="p-3 bg-black rounded border border-slate-800">
+                                    <pre class="text-[10px] text-yellow-400"><span class="text-slate-500"># Gerar diagrama Mermaid</span>
+<span class="text-purple-400">from</span> IPython.display <span class="text-purple-400">import</span> Image
+
+<span class="text-slate-500"># PNG</span>
+display(Image(
+    graph.get_graph().draw_mermaid_png()
+))
+
+<span class="text-slate-500"># Ou ASCII no terminal</span>
+<span class="text-blue-400">print</span>(graph.get_graph().draw_ascii())</pre>
+                                </div>
+                            </div>
+
+                            <!-- LangSmith -->
+                            <div class="glass-card p-6 rounded-xl">
+                                <h5 class="text-yellow-300 font-bold mb-3 flex items-center gap-2">
+                                    <i class="fas fa-chart-line"></i> Tracing com LangSmith
+                                </h5>
+                                <div class="p-3 bg-black rounded border border-slate-800">
+                                    <pre class="text-[10px] text-blue-400"><span class="text-slate-500"># Ativar tracing automático</span>
+<span class="text-purple-400">import</span> os
+
+os.environ[<span class="text-green-300">"LANGCHAIN_TRACING_V2"</span>] = <span class="text-green-300">"true"</span>
+os.environ[<span class="text-green-300">"LANGCHAIN_API_KEY"</span>] = <span class="text-green-300">"..."</span>
+
+<span class="text-slate-500"># Cada execução trackeada em:</span>
+<span class="text-slate-500"># https://smith.langchain.com</span></pre>
+                                </div>
+                            </div>
+
+                            <!-- Debug Streaming -->
+                            <div class="glass-card p-6 rounded-xl">
+                                <h5 class="text-yellow-300 font-bold mb-3 flex items-center gap-2">
+                                    <i class="fas fa-terminal"></i> Debug com Stream
+                                </h5>
+                                <div class="p-3 bg-black rounded border border-slate-800">
+                                    <pre class="text-[10px] text-green-400"><span class="text-slate-500"># Ver estado após cada nó</span>
+<span class="text-purple-400">for</span> event <span class="text-purple-400">in</span> graph.stream(
+    input,
+    stream_mode=<span class="text-green-300">"values"</span>
+):
+    node = event.get(<span class="text-green-300">"__current_node__"</span>)
+    <span class="text-blue-400">print</span>(<span class="text-green-300">f"Nó: {node}"</span>)
+    <span class="text-blue-400">print</span>(<span class="text-green-300">f"Estado: {event}"</span>)</pre>
+                                </div>
+                            </div>
+
+                            <!-- Checkpoints Inspect -->
+                            <div class="glass-card p-6 rounded-xl">
+                                <h5 class="text-yellow-300 font-bold mb-3 flex items-center gap-2">
+                                    <i class="fas fa-save"></i> Inspecionar Checkpoints
+                                </h5>
+                                <div class="p-3 bg-black rounded border border-slate-800">
+                                    <pre class="text-[10px] text-purple-400"><span class="text-slate-500"># Listar checkpoints salvos</span>
+checkpoints = graph.checkpointer.list(
+    config
+)
+
+<span class="text-purple-400">for</span> cp <span class="text-purple-400">in</span> checkpoints:
+    <span class="text-blue-400">print</span>(<span class="text-green-300">f"ID: {cp.id}"</span>)
+    <span class="text-blue-400">print</span>(<span class="text-green-300">f"Estado: {cp.state}"</span>)</pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 bg-yellow-900/20 border border-yellow-500/30 p-5 rounded-xl">
+                            <h5 class="text-yellow-300 font-bold mb-3 uppercase text-sm">
+                                🎯 Checklist de Debugging
+                            </h5>
+                            <ul class="space-y-2 text-sm text-slate-300">
+                                <li class="flex gap-2">
+                                    <span class="text-yellow-400">✓</span>
+                                    Visualizar grafo antes de executar para validar topologia
+                                </li>
+                                <li class="flex gap-2">
+                                    <span class="text-yellow-400">✓</span>
+                                    Usar streaming em desenvolvimento para ver execução passo-a-passo
+                                </li>
+                                <li class="flex gap-2">
+                                    <span class="text-yellow-400">✓</span>
+                                    LangSmith ativo em staging para performance profiling
+                                </li>
+                                <li class="flex gap-2">
+                                    <span class="text-yellow-400">✓</span>
+                                    Logs estruturados em cada nó para audit trail
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `,
+        project: `
+                <div class="max-w-6xl mx-auto fade-in">
+                    <div class="flex flex-col md:flex-row gap-12">
+                        <div class="flex-1">
+                            <h2 class="text-3xl font-black text-white mb-6">Projeto: O Squad Financeiro</h2>
+                            <p class="text-slate-400 mb-8 leading-relaxed">
+                                Irá integrar o <strong>Analista (Módulo 1)</strong> e o <strong>Auditor (Módulo 2)</strong> sob a supervisão de um <strong>Gerente</strong>.
+                            </p>
+
+                            <div class="space-y-6">
+                                <div class="bg-purple-900/20 border border-purple-500/30 p-6 rounded-2xl">
+                                    <h4 class="text-purple-300 font-bold mb-2 uppercase tracking-tighter">Pedido Complexo</h4>
+                                    <p class="text-sm text-slate-400 italic">"Avalie se a aprovação deste contrato é viável considerando a volatilidade atual do dólar e os limites de teto cambial estipulados na cláusula 4."</p>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="p-4 bg-slate-900 border border-slate-800 rounded-xl">
+                                        <span class="text-[10px] text-slate-500 font-bold">ETAPA 1</span>
+                                        <h5 class="text-white font-bold text-sm mt-1">Kernel Supervisor</h5>
+                                        <p class="text-[10px] text-slate-500 mt-2">Identifica a necessidade de dados externos (Analista) e validação (Auditor).</p>
+                                    </div>
+                                    <div class="p-4 bg-slate-900 border border-slate-800 rounded-xl">
+                                        <span class="text-[10px] text-slate-500 font-bold">ETAPA 2</span>
+                                        <h5 class="text-white font-bold text-sm mt-1">Execução Paralela</h5>
+                                        <p class="text-[10px] text-slate-500 mt-2">Os subgrafos atuam concorrentemente para reduzir a latência total.</p>
+                                    </div>
+                                    <div class="p-4 bg-slate-900 border border-slate-800 rounded-xl col-span-2 flex items-center justify-between">
+                                        <div>
+                                            <h5 class="text-white font-bold text-sm">Monitor de Tracing</h5>
+                                            <p class="text-[10px] text-slate-500 mt-1">Acompanhe a trajetória de decisão do kernel.</p>
+                                        </div>
+                                        <button onclick="startSim()" class="px-6 py-2 bg-green-600 hover:bg-green-500 text-white font-bold rounded-lg text-xs transition-all uppercase"><i class="fas fa-play mr-2"></i>Testar Squad</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="w-full md:w-1/3 flex flex-col gap-4">
+                            <div class="bg-black rounded-2xl border border-slate-800 overflow-hidden flex-1 flex flex-col min-h-[400px]">
+                                <div class="bg-slate-900 px-4 py-2 text-[10px] font-mono text-slate-500 flex justify-between">
+                                    <span>GRAPH_ENGINE_V1</span>
+                                    <span id="sim-status" class="text-yellow-500">IDLE</span>
+                                </div>
+                                <div id="sim-console" class="p-6 font-mono text-[10px] space-y-4 overflow-y-auto flex-1">
+                                    <div class="text-slate-600"># Aguardando sinal de execução...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+        exercise: `
+                <div class="max-w-4xl mx-auto fade-in">
+                    <div class="bg-orange-600/10 border-2 border-orange-500/30 p-10 rounded-3xl relative overflow-hidden">
+                        <div class="absolute -top-10 -right-10 opacity-10"><i class="fas fa-shield-virus text-9xl text-orange-500"></i></div>
+                        <h2 class="text-4xl font-black text-white mb-6">Desafio: Peer Review & Feedback Loop</h2>
+                        <p class="text-slate-300 text-lg mb-8 leading-relaxed">
+                            A orquestração hierárquica é perigosa se o Supervisor aceitar dados errados. Precisamos de um nó de <strong>Crítica</strong> para garantir conformidade matemática.
+                        </p>
+
+                        <div class="bg-black/50 p-8 rounded-2xl border border-slate-800 mb-8">
+                            <h3 class="text-orange-400 font-bold mb-4 uppercase text-xs tracking-widest">ENUNCIADO</h3>
+                            <p class="text-white text-sm leading-loose">
+                                1. Adicione um nó chamado <code>peer_reviewer</code> ao seu grafo principal.
+                                <br>
+                                2. Após o Supervisor consolidar a resposta, o fluxo DEVE passar obrigatoriamente por este nó.
+                                <br>
+                                3. O Crítico deve validar se o preço do dólar retornado pelo Analista é coerente com o parecer de risco do Auditor.
+                                <br>
+                                4. Caso detete uma discrepância, o nó deve utilizar um <code>conditional_edge</code> para retornar ao Supervisor com instruções de correção.
+                                <br>
+                                5. Implemente um contador de recursão no <code>AgentState</code> para terminar o processo com erro após <strong>3 tentativas falhadas</strong>.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <div class="flex-1 bg-slate-900 p-5 rounded-xl border border-slate-800">
+                                <h5 class="text-white text-xs font-bold uppercase mb-2">Conceito Chave</h5>
+                                <p class="text-[11px] text-slate-500">Auto-correção via grafos cíclicos e gestão de limites de recursão.</p>
+                            </div>
+                            <div class="flex-1 bg-slate-900 p-5 rounded-xl border border-slate-800">
+                                <h5 class="text-white text-xs font-bold uppercase mb-2">Entregável</h5>
+                                <p class="text-[11px] text-slate-500">Diagrama do Grafo exportado via LangGraph (Mermaid) + Notebook funcional.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+      };
+
+      function navigate(route) {
+        state.current = route;
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((btn) => btn.classList.remove("active"));
+        const navBtn = document.getElementById(`nav-${route}`);
+        if (navBtn) navBtn.classList.add("active");
+
+        document.getElementById("main-content").innerHTML = routes[route];
+      }
+
+      // --- Simulação do Projeto ---
+      function startSim() {
+        const console = document.getElementById("sim-console");
+        const status = document.getElementById("sim-status");
+        console.innerHTML =
+          '<div class="text-purple-400 font-bold animate-pulse"># BOOTING SQUAD KERNEL...</div>';
+        status.innerText = "INITIALIZING";
+
+        const log = (node, msg, color = "text-slate-400") => {
+          const div = document.createElement("div");
+          div.className = "fade-in space-y-1";
+          div.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="px-1.5 py-0.5 bg-slate-800 text-[9px] font-bold text-slate-300 rounded uppercase">${node}</span>
+                        <span class="text-[9px] text-slate-600">${new Date().toLocaleTimeString()}</span>
+                    </div>
+                    <div class="${color} pl-4 border-l border-slate-800 ml-2">${msg}</div>
+                `;
+          console.appendChild(div);
+          console.scrollTop = console.scrollHeight;
+        };
+
+        setTimeout(() => {
+          status.innerText = "RUNNING";
+          log(
+            "SUPERVISOR",
+            "Input reidratado. Objetivos: Analisar Risco vs Câmbio.",
+            "text-white",
+          );
+        }, 1000);
+
+        setTimeout(
+          () =>
+            log(
+              "SUBGRAPH:ANALYST",
+              "Executando loop ReAct. API: YahooFinance. USD/BRL: 5.12.",
+              "text-blue-400",
+            ),
+          2500,
+        );
+        setTimeout(
+          () =>
+            log(
+              "SUBGRAPH:AUDITOR",
+              "RAG Pipeline ativo. Extraindo cláusula de câmbio... Teto: 5.20.",
+              "text-purple-400",
+            ),
+          4000,
+        );
+
+        setTimeout(() => {
+          log(
+            "SUPERVISOR",
+            "Deltas calculados. Decisão: APROVADO.",
+            "text-green-400 font-bold",
+          );
+          log(
+            "SYSTEM",
+            "Relatório final gerado com sucesso.",
+            "text-slate-500 italic",
+          );
+          status.innerText = "COMPLETED";
+        }, 5500);
+      }
+
+      document.addEventListener("DOMContentLoaded", () => navigate("anatomy"));
+    </script>
+  </body>
+</html>
